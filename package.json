@@ -52,8 +52,8 @@
     "sync-request": "2.2.0"
   },
   "dependencies": {
-    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261128.gca48ed0f8ced.t1936",
-    "cedar-embeddable-editor": "2.0.38",
-    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.30-dev.20261128.g22aca4e92679.t1936"
+    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261125.ca48ed0f",
+    "cedar-embeddable-editor": "npm:@org.metadatacenter/cedar-embeddable-editor@2.0.39-dev.20261128.50c6357",
+    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.30-dev.20261128.bf0455f"
   }
 }
