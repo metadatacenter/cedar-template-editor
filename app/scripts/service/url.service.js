@@ -18,10 +18,11 @@ define([
     let groupService = null;
     let messagingService = null;
     let impexService = null;
-    const paging = function (page, size, defaultPage, defaultSize, pageString, sizeString) {
-      const p = page > 0 ? page : defaultPage;
+    // Callers ask for a one-based page of a given size; the terminology server pages by limit and offset.
+    const paging = function (page, size, defaultSize) {
+      const p = page > 0 ? page : 1;
       const s = size > 0 ? size : defaultSize;
-      return pageString + '=' + p + '&' + sizeString + '=' + s;
+      return 'limit=' + s + '&offset=' + (p - 1) * s;
     };
 
     var service = {
@@ -88,7 +89,7 @@ define([
     };
 
     service.templateInstancesBasedOn = function (query, size) {
-      return this.base() + "/search?is_based_on=" + this.encodeURIComponent(query) + "&page=1&page_size=" + size;
+      return this.base() + "/search?is_based_on=" + this.encodeURIComponent(query) + "&limit=" + size + "&offset=0";
     };
 
     service.getTemplateInstance = function (id) {
@@ -192,7 +193,7 @@ define([
     };
 
     service.validateResource = function (resourceType) {
-      return this.base() + '/command/validate' + '?resource_type=' + this.encodeURIComponent(resourceType);
+      return this.base() + '/artifact-validations/' + this.encodeURIComponent(resourceType);
     };
 
     service.copyResourceToFolder = function () {
@@ -203,24 +204,12 @@ define([
       return this.resourceBase() + "/command/move-resource-to-folder";
     };
 
-    service.renameNode = function () {
-      return this.resourceBase() + "/command/rename-resource";
-    };
-
-    service.transferResourceOwnership = function () {
-      return this.resourceBase() + "/command/transfer-resource-ownership";
-    };
-
     service.checkUpdateTemplate = function (id) {
-      return this.resourceBase() + "/command/check-update-template/" + this.encodeURIComponent(id);
+      return this.resourceBase() + "/template-update-checks/" + this.encodeURIComponent(id);
     };
 
-    service.publishCreateDraftTemplate = function (id, newFolderName) {
-      var url = this.resourceBase() + "/command/publish-create-draft-template/" + this.encodeURIComponent(id);
-      if (newFolderName !== null && newFolderName !== undefined) {
-        url += "?folder_name=" + this.encodeURIComponent(newFolderName);
-      }
-      return url;
+    service.publishCreateDraftTemplate = function (id) {
+      return this.resourceBase() + "/template-drafts/" + this.encodeURIComponent(id);
     };
 
     service.getUsers = function () {
@@ -260,7 +249,7 @@ define([
     };
 
     service.messagingSummary = function () {
-      return this.messagingBase() + '/summary';
+      return this.messagingBase() + '/messages/summary';
     };
 
     service.messagingMessages = function () {
@@ -345,19 +334,19 @@ define([
     service.getAllValuesInValueSetByValue = function (valueId, vsCollection, page, size) {
       console.log('getAllValuesInValueSetByValue');
       return this.controlledTerm() + '/vs-collections/' + vsCollection + '/values/' + this.encodeURIComponent(valueId)
-          + "/all-values?" + paging(page, size, 1, 50, 'page', 'page_size');
+          + "/all-values?" + paging(page, size, 50);
     };
 
     service.getClassChildren = function (acronym, classId, page, size) {
       console.log('getClassChildreen', acronym, classId);
       return this.controlledTerm() + '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(classId)
-          + "/children?" + paging(page, size, 1, 1000, 'page', 'pageSize');
+          + "/children?" + paging(page, size, 500);
     };
 
     service.getClassDescendants = function (acronym, classId, page, size) {
       console.log('getClassDescendants', acronym, classId);
       return this.controlledTerm() + '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(classId)
-          + "/descendants?" + paging(page, size, 1, 1000, 'page', 'pageSize');
+          + "/descendants?" + paging(page, size, 500);
     };
 
     service.getPropertyChildren = function (acronym, propertyId) {
@@ -392,17 +381,17 @@ define([
           propertyId) + '/tree';
     };
 
-    // Note: BioPortal does not support returning value set values in alphabetical order, so we use 1000 as the default
-    // page size to avoid having UI issues in CDEs associated to large value sets.
+    // Note: BioPortal does not support returning value set values in alphabetical order, so the data service reads
+    // up to 1000 values, in pages of 500, to avoid having UI issues in CDEs associated to large value sets.
     // See https://github.com/metadatacenter/cedar-project/issues/1110
     service.getValuesInValueSet = function (vsCollection, vsId, page, size) {
       return this.controlledTerm() + '/vs-collections/' + vsCollection + '/value-sets/' + this.encodeURIComponent(vsId)
-          + "/values?" + paging(page, size, 1, 1000, 'page', 'pageSize');
+          + "/values?" + paging(page, size, 500);
     };
 
     service.searchClasses = function (query, sources, size, page) {
       let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query)
-          + "&scope=classes&" + paging(page, size, 1, 1000, 'page', 'page_size');
+          + "&scope=classes&" + paging(page, size, 500);
       if (sources) {
         url += "&sources=" + sources;
       }
@@ -410,8 +399,8 @@ define([
     };
 
     service.searchProperties = function (query, sources, size, page) {
-      let url = this.controlledTerm() + "/property_search?q=" + this.encodeURIComponent(query)
-          + "&" + paging(page, size, 1, 50, 'page', 'pageSize');
+      let url = this.controlledTerm() + "/property-search?q=" + this.encodeURIComponent(query)
+          + "&" + paging(page, size, 50);
       if (sources) {
         url += "&sources=" + sources;
       }
@@ -420,7 +409,7 @@ define([
 
     service.searchClassesAndValues = function (query, sources, size, page) {
       let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query)
-          + "&scope=classes,values&" + paging(page, size, 1, 50, 'page', 'page_size');
+          + "&scope=classes,values&" + paging(page, size, 50);
       if (sources) {
         url += "&sources=" + sources;
       }
@@ -429,7 +418,7 @@ define([
 
     service.searchClassesValueSetsAndValues = function (query, sources, size, page) {
       let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query) +
-          "&scope=all&" + paging(page, size, 1, 50, 'page', 'page_size');
+          "&scope=all&" + paging(page, size, 50);
       if (sources) {
         url += "&sources=" + sources;
       }
@@ -438,7 +427,7 @@ define([
 
     service.searchValueSetsAndValues = function (query, sources, size, page) {
       let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query) +
-          "&scope=value_sets,values&" + paging(page, size, 1, 50, 'page', 'page_size');
+          "&scope=value_sets,values&" + paging(page, size, 50);
       if (sources) {
         url += "&sources=" + sources;
       }
@@ -447,7 +436,7 @@ define([
 
     service.searchValueSets = function (query, sources, size, page) {
       let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query) +
-          "&scope=value_sets&" + paging(page, size, 1, 50, 'page', 'page_size');
+          "&scope=value_sets&" + paging(page, size, 50);
       if (sources) {
         url += "&sources=" + sources;
       }
@@ -457,10 +446,10 @@ define([
     service.autocompleteOntology = function (query, acronym, page, size) {
       let url = this.controlledTerm();
       if (query === '*') {
-        url += "/ontologies/" + acronym + "/classes?" + paging(page, size, 1, 500, 'page', 'page_size');
+        url += "/ontologies/" + acronym + "/classes?" + paging(page, size, 500);
       } else {
         url += "/search?q=" + this.encodeURIComponent(query) +
-            "&scope=classes&sources=" + acronym + "&suggest=true&" + paging(page, size, 1, 500, 'page', 'page_size');
+            "&scope=classes&sources=" + acronym + "&suggest=true&" + paging(page, size, 500);
       }
       return url;
     };
@@ -470,37 +459,18 @@ define([
 
       if (query === '*') {
         url += '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(subtree_root_id)
-            + '/descendants?' + paging(page, size, 1, 500, 'page', 'page_size');
+            + '/descendants?' + paging(page, size, 500);
       } else {
-        url += '/search?q=' + this.encodeURIComponent(query) + '&scope=classes' + '&source=' + acronym +
-            '&subtree_root_id=' + this.encodeURIComponent(subtree_root_id) + '&max_depth=' + max_depth +
-            "&suggest=true&" + paging(page, size, 1, 500, 'page', 'page_size');
+        url += '/search?q=' + this.encodeURIComponent(query) + '&scope=classes' + '&source_acronym=' + acronym +
+            '&term_iri=' + this.encodeURIComponent(subtree_root_id) + '&max_depth=' + max_depth +
+            "&suggest=true&" + paging(page, size, 500);
       }
       return url;
     };
 
-    service.publishResource = function () {
-      return this.resourceBase() + "/command/publish-artifact";
-    };
 
     service.createDraftResource = function () {
       return this.resourceBase() + "/command/create-draft-artifact";
-    };
-
-    service.makeArtifactOpen = function () {
-      return this.resourceBase() + "/command/make-artifact-open";
-    };
-
-    service.makeArtifactNotOpen = function () {
-      return this.resourceBase() + "/command/make-artifact-not-open";
-    };
-
-    service.makeFolderOpen = function () {
-      return this.resourceBase() + "/command/make-folder-open";
-    };
-
-    service.makeFolderNotOpen = function () {
-      return this.resourceBase() + "/command/make-folder-not-open";
     };
 
 
@@ -519,11 +489,11 @@ define([
     }
 
     service.getInclusions = function () {
-      return this.resourceBase() + '/command/inclusions-subgraph-preview';
+      return this.resourceBase() + '/inclusion-subgraphs/query';
     };
 
     service.updateInclusions = function () {
-      return this.resourceBase() + '/command/inclusions-subgraph-update';
+      return this.resourceBase() + '/command/update-inclusions-subgraph';
     };
 
     service.downloadTemplateField = function (templateFieldId, compact) {

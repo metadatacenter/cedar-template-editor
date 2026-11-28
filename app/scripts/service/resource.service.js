@@ -714,11 +714,10 @@ define([
 
         function publishResource(resource, newVersion, successCallback, errorCallback) {
           var postData = {};
-          postData['@id'] = resource['@id'];
           postData['newVersion'] = newVersion;
-          var url = urlService.publishResource();
+          var url = resourceUrl(resource) + "/publication";
           authorizedBackendService.doCall(
-              httpBuilderService.post(url, postData),
+              httpBuilderService.patch(url, postData),
               function (response) {
                 successCallback(response.data);
               },
@@ -743,13 +742,27 @@ define([
           );
         }
 
-        function changeOpenState(resource, url, successCallback, errorCallback) {
+        function resourceUrl(resource) {
+          var id = resource['@id'];
+          switch (resource.resourceType) {
+            case CONST.resourceType.FOLDER:
+              return urlService.getFolder(id);
+            case CONST.resourceType.ELEMENT:
+              return urlService.getTemplateElement(id);
+            case CONST.resourceType.FIELD:
+              return urlService.getTemplateField(id);
+            case CONST.resourceType.TEMPLATE:
+              return urlService.getTemplate(id);
+            case CONST.resourceType.INSTANCE:
+              return urlService.getTemplateInstance(id);
+          }
+        }
+
+        function changeOpenState(resource, open, successCallback, errorCallback) {
           // Folder/search rows are summaries and carry no trustworthy graph-record validator.
-          // Read /details immediately before the command, then condition the POST on that ETag.
+          // Read /details immediately before the change, then condition the PATCH on that ETag.
           getResourceDetail(resource, function (current) {
-            var postData = {};
-            postData['@id'] = resource['@id'];
-            var request = httpBuilderService.post(url, postData);
+            var request = httpBuilderService.patch(resourceUrl(resource), {'isOpen': open});
             if (current.$$cedarEtag != null) {
               request.headers = {'If-Match': current.$$cedarEtag};
             }
@@ -764,19 +777,19 @@ define([
         }
 
         function makeArtifactOpen(resource, successCallback, errorCallback) {
-          changeOpenState(resource, urlService.makeArtifactOpen(), successCallback, errorCallback);
+          changeOpenState(resource, true, successCallback, errorCallback);
         }
 
         function makeArtifactNotOpen(resource, successCallback, errorCallback) {
-          changeOpenState(resource, urlService.makeArtifactNotOpen(), successCallback, errorCallback);
+          changeOpenState(resource, false, successCallback, errorCallback);
         }
 
         function makeFolderOpen(resource, successCallback, errorCallback) {
-          changeOpenState(resource, urlService.makeFolderOpen(), successCallback, errorCallback);
+          changeOpenState(resource, true, successCallback, errorCallback);
         }
 
         function makeFolderNotOpen(resource, successCallback, errorCallback) {
-          changeOpenState(resource, urlService.makeFolderNotOpen(), successCallback, errorCallback);
+          changeOpenState(resource, false, successCallback, errorCallback);
         }
 
         function getResourceShare(resource, successCallback, errorCallback) {
@@ -859,8 +872,8 @@ define([
         }
 
         function transferResourceOwnership(resource, newOwnerId, permissions, successCallback, errorCallback) {
-          var payload = {'@id': resource['@id'], newOwnerId: newOwnerId};
-          var request = httpBuilderService.post(urlService.transferResourceOwnership(), payload);
+          var payload = {newOwnerId: newOwnerId};
+          var request = httpBuilderService.patch(resourceUrl(resource) + "/permissions", payload);
           if (permissions.$$cedarEtag != null) {
             request.headers = {'If-Match': permissions.$$cedarEtag};
           }
@@ -1105,16 +1118,14 @@ define([
         }
 
         function renameNode(resource, name, description) {
-          let command = {
-            "@id": resource['@id']
-          };
+          let command = {};
           if (name != null) {
             command["schema:name"] = name;
           }
           if (description != null) {
             command["schema:description"] = description;
           }
-          var request = httpBuilderService.post(urlService.renameNode(), angular.toJson(command));
+          var request = httpBuilderService.patch(resourceUrl(resource), angular.toJson(command));
           if (resource.$$cedarEtag != null) {
             request.headers = {'If-Match': resource.$$cedarEtag};
           }
