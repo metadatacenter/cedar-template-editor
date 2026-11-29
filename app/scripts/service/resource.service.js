@@ -646,7 +646,7 @@ define([
         function updateFolder(folder, successCallback, errorCallback) {
           var url = urlService.getFolder(folder['@id']);
 
-          // A folder write accepts the name and the description, as the rename command does. The
+          // A folder write accepts the name and the description, through PATCH. The
           // folder document read from the server carries its identifier and provenance as well, and
           // the endpoint refuses those. The original object still goes to the request builder,
           // which takes the ETag from it.
@@ -656,7 +656,7 @@ define([
           };
 
           authorizedBackendService.doCall(
-              httpBuilderService.put(url, payload, folder),
+              httpBuilderService.patch(url, payload, folder),
               function (response) {
                 successCallback(response.data);
               },
