@@ -29,3 +29,9 @@ app/third_party_components/cedar-design-tokens/
 
 # Copied from the pinned model package by gulp copy:model.
 app/third_party_components/cedar-model-typescript-library/
+
+# Per-invocation structured test evidence
+test-results/
+
+# Structured reports survive browser artifact cleanup
+test-reports/

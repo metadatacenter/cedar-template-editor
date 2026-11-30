@@ -82,7 +82,8 @@ module.exports = function (config) {
     // Available reporters: https://npmjs.org/browse/keyword/karma-reporter
     // - default reporters: dots, progress
     // - other installed reporters: spec
-    reporters: ['mocha'],
+    reporters: ['mocha', 'cedar-monitor'],
+    plugins: ['karma-*', require('./scripts/test-monitor-reporter.cjs')],
 
     // web server port
     port: 9876,
