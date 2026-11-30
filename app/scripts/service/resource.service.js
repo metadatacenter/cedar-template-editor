@@ -646,7 +646,7 @@ define([
         function updateFolder(folder, successCallback, errorCallback) {
           var url = urlService.getFolder(folder['@id']);
 
-          // A folder write accepts the name and the description, as the rename command does. The
+          // A folder write accepts the name and the description, through PATCH. The
           // folder document read from the server carries its identifier and provenance as well, and
           // the endpoint refuses those. The original object still goes to the request builder,
           // which takes the ETag from it.
@@ -656,7 +656,7 @@ define([
           };
 
           authorizedBackendService.doCall(
-              httpBuilderService.put(url, payload, folder),
+              httpBuilderService.patch(url, payload, folder),
               function (response) {
                 successCallback(response.data);
               },
@@ -886,26 +886,39 @@ define([
           );
         }
 
+        function getPrincipalPages(url, key, successCallback, errorCallback) {
+          var rows = [];
+          var visited = {};
+          function read(next) {
+            if (visited[next]) {
+              errorCallback({data: {message: 'Invalid principal pagination'}});
+              return;
+            }
+            visited[next] = true;
+            authorizedBackendService.doCall(httpBuilderService.get(next), function (response) {
+              if (!response.data || !Array.isArray(response.data[key])) {
+                errorCallback({data: {message: 'Invalid principal page'}});
+                return;
+              }
+              rows = rows.concat(response.data[key]);
+              if (response.data.paging && response.data.paging.next) {
+                read(response.data.paging.next);
+              } else {
+                var result = angular.copy(response.data);
+                result[key] = rows;
+                successCallback(result);
+              }
+            }, errorCallback);
+          }
+          read(url);
+        }
+
         function getUsers(successCallback, errorCallback) {
-          var url = urlService.getUsers();
-          authorizedBackendService.doCall(
-              httpBuilderService.get(url),
-              function (response) {
-                successCallback(response.data);
-              },
-              errorCallback
-          );
+          getPrincipalPages(urlService.getUsers(), 'users', successCallback, errorCallback);
         }
 
         function getGroups(successCallback, errorCallback) {
-          var url = urlService.getGroups();
-          authorizedBackendService.doCall(
-              httpBuilderService.get(url),
-              function (response) {
-                successCallback(response.data);
-              },
-              errorCallback
-          );
+          getPrincipalPages(urlService.getGroups(), 'groups', successCallback, errorCallback);
         }
 
         function getGroup(id, successCallback, errorCallback) {

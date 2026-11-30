@@ -201,6 +201,15 @@ define([
                 }
               }
             }
+            // Existing grants already carry their principal. Their role controls can be ready
+            // before the independent user/group directory finishes loading.
+            if (vm.shares) {
+              for (var j = 0; j < vm.shares.length; j++) {
+                if (vm.shares[j].node['@id'] === id) {
+                  return vm.shares[j].node;
+                }
+              }
+            }
           }
 
           // is this node a user?

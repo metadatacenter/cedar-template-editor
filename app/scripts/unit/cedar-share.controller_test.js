@@ -98,6 +98,22 @@ define([
       expect(setResourceShare).toHaveBeenCalled();
     });
 
+    it('updates existing user and group grants while the principal directory is still loading', function () {
+      getGroups.and.stub();
+      scope.$broadcast('shareModalVisible', [true, resource]);
+      expect(controller.resourceNodes).toBeNull();
+      expect(controller.permissionsBusy()).toBe(false);
+      expect(controller.canManageGrants()).toBe(true);
+
+      controller.addShare(candidate['@id'], 'editor', 'shared-users', resource);
+
+      expect(setResourceShare.calls.count()).toBe(1);
+      expect(permissions.userPermissions[0].role).toBe('editor');
+      controller.addShare(group['@id'], 'manager', 'shared-users', resource);
+      expect(setResourceShare.calls.count()).toBe(2);
+      expect(permissions.groupPermissions[0].role).toBe('manager');
+    });
+
     it('clears the previous resource and grants while a new dialog is loading', function () {
       getResourceShare.and.stub();
       getResourceReport.and.stub();
