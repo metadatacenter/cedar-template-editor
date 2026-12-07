@@ -41,7 +41,10 @@ function KeycloakUserHandler() {
   this.initUserHandler = function (successCallback, failureCallback) {
     return keycloak.init({
           onLoad: 'check-sso',
-          silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html'
+          silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+          // A browser application cannot keep a client secret. Proof Key for Code Exchange binds
+          // the authorization code to this page, so a code seen anywhere else cannot be redeemed.
+          pkceMethod: 'S256'
         }).then(function (authenticated) {
       return successCallback(authenticated);
     }).catch(function () {
