@@ -32,7 +32,7 @@ define([
       AuthorizedBackendService.doCall(
           HttpBuilderService.get(UrlService.getUserSummary(CedarUser.getUserId())),
           function (response) {
-            $scope.memberSince = response.data ? response.data.createdTimestamp : null;
+            $scope.memberSince = response.data ? response.data.createdAt : null;
           },
           function () {}
       );
@@ -175,8 +175,12 @@ define([
             $scope.busy = true;
             AuthorizedBackendService.doCall(
                 HttpBuilderService.delete(UrlService.deleteApiKey(CedarUser.getUserId(), apiKey.id)),
-                function (response) {
-                  refreshKeys(response);
+                function () {
+                  var remaining = (CedarUser.getApiKeys() || []).filter(function (k) {
+                    return k.id !== apiKey.id;
+                  });
+                  CedarUser.setApiKeys(remaining);
+                  $scope.busy = false;
                   UIMessageService.flashSuccess('The API key was deleted.', {}, 'Success');
                 },
                 onKeyError

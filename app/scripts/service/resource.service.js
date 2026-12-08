@@ -94,9 +94,9 @@ define([
         function createFolder(parentFolderId, name, description, successCallback, errorCallback) {
           var url = urlService.folders();
           var payload = {
-            folderId   : parentFolderId,
-            name       : name,
-            description: description
+            folderId            : parentFolderId,
+            "schema:name"       : name,
+            "schema:description": description
           };
           authorizedBackendService.doCall(
               httpBuilderService.post(url, payload),
@@ -656,7 +656,7 @@ define([
           };
 
           authorizedBackendService.doCall(
-              httpBuilderService.patch(url, payload, folder),
+              httpBuilderService.patchMerge(url, payload, folder),
               function (response) {
                 successCallback(response.data);
               },
@@ -715,11 +715,22 @@ define([
         function publishResource(resource, newVersion, successCallback, errorCallback) {
           var postData = {};
           postData['newVersion'] = newVersion;
-          var url = resourceUrl(resource) + "/publication";
+          var baseUrl = resourceUrl(resource);
           authorizedBackendService.doCall(
-              httpBuilderService.patch(url, postData),
-              function (response) {
-                successCallback(response.data);
+              httpBuilderService.get(baseUrl),
+              function (currentResponse) {
+                var request = httpBuilderService.patch(baseUrl + "/publication", postData);
+                var etag = currentResponse && currentResponse.headers ? currentResponse.headers('ETag') : null;
+                if (etag != null) {
+                  request.headers = {'If-Match': etag};
+                }
+                authorizedBackendService.doCall(
+                    request,
+                    function (response) {
+                      successCallback(response.data);
+                    },
+                    errorCallback
+                );
               },
               errorCallback
           );
@@ -762,9 +773,9 @@ define([
           // Folder/search rows are summaries and carry no trustworthy graph-record validator.
           // Read /details immediately before the change, then condition the PATCH on that ETag.
           getResourceDetail(resource, function (current) {
-            var request = httpBuilderService.patch(resourceUrl(resource), {'isOpen': open});
+            var request = httpBuilderService.patchMerge(resourceUrl(resource), {'isOpen': open});
             if (current.$$cedarEtag != null) {
-              request.headers = {'If-Match': current.$$cedarEtag};
+              request.headers['If-Match'] = current.$$cedarEtag;
             }
             authorizedBackendService.doCall(
                 request,
@@ -1138,9 +1149,9 @@ define([
           if (description != null) {
             command["schema:description"] = description;
           }
-          var request = httpBuilderService.patch(resourceUrl(resource), angular.toJson(command));
+          var request = httpBuilderService.patchMerge(resourceUrl(resource), angular.toJson(command));
           if (resource.$$cedarEtag != null) {
-            request.headers = {'If-Match': resource.$$cedarEtag};
+            request.headers['If-Match'] = resource.$$cedarEtag;
           }
           return request;
         }

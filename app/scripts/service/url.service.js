@@ -493,7 +493,7 @@ define([
     };
 
     service.updateInclusions = function () {
-      return this.resourceBase() + '/command/update-inclusions-subgraph';
+      return this.resourceBase() + '/command/update-inclusion-subgraph';
     };
 
     service.downloadTemplateField = function (templateFieldId, compact) {
