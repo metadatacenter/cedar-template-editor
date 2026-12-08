@@ -162,12 +162,21 @@ function ceeConfigKeys() {
 
 // Returns the property names a TypeScript interface declares, or null when `source` lacks it.
 function interfaceKeys(source, name) {
-  const start = source.indexOf(`export interface ${name} {`);
-  if (start < 0) {
+  const match = new RegExp(`export interface ${name}(?:\\s+extends\\s+([^{]+))?\\s*\\{`).exec(source);
+  if (!match) {
     return null;
   }
-  const body = source.slice(start, source.indexOf('\n}', start));
-  return [...body.matchAll(/^\s+([A-Za-z_$][\w$]*)\??:/gm)].map(([, key]) => key);
+  const keys = [];
+  if (match[1]) {
+    for (const parent of match[1].split(',')) {
+      const parentName = parent.trim().split(/[\s<]/, 1)[0];
+      const parentKeys = parentName ? interfaceKeys(source, parentName) : null;
+      if (parentKeys) keys.push(...parentKeys);
+    }
+  }
+  const body = source.slice(match.index, source.indexOf('\n}', match.index));
+  keys.push(...[...body.matchAll(/^\s+([A-Za-z_$][\w$]*)\??:/gm)].map(([, key]) => key));
+  return keys;
 }
 
 test('the host adds the read-only setting to the configuration it gives the embeddable editor', () => {
