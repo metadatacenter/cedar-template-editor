@@ -12,7 +12,6 @@ define([
 
     $rootScope.pageTitle = 'Privacy';
 
-    // Inject constants
     $scope.CONST = CONST;
 
     var pageId = CONST.pageId.PRIVACY;

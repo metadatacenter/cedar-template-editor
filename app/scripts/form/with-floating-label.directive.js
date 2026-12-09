@@ -22,12 +22,8 @@ define([
 
         //remove placeholder after set by Angular binding
         attrs.$observe('placeholder', function () {
-          //console.log($element.attr('placeholder'));
           $element.removeAttr('placeholder');
         });
-
-        //hide label tag assotiated with given input
-        //document.querySelector('label[for="' +  attrs.id +  '"]').style.display = 'none';
 
         $scope.$watch(function () {
           if ($element.val().toString().length < 1) {

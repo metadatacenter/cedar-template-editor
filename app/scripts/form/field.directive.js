@@ -105,12 +105,10 @@ define([
         return schemaService.allowsHidden($scope.field) && !dms.isRootNode($scope.parentElement, $scope.field);
       };
 
-      // is this multiple cardinality?
       $scope.isHidden = function () {
         return schemaService.isHidden($scope.field);
       };
 
-      // is this multiple cardinality?
       $scope.setHidden = function (value) {
         schemaService.setHidden($scope.field, value);
       };
@@ -151,17 +149,14 @@ define([
         return StringUtilsService.getShortId(uri, maxLength);
       };
 
-      // is this multiple cardinality?
       $scope.isMultiple = function () {
         return schemaService.isCardinalElement($scope.field);
       };
 
-      // is this multiple cardinality?
       $scope.isCardinalElement = function () {
         return schemaService.isCardinalElement($scope.field);
       };
 
-      // get the field icon
       $scope.getIconClass = function () {
         return FieldTypeService.getFieldIconClass(schemaService.getInputType($scope.field));
       };
@@ -179,7 +174,6 @@ define([
         return schemaService.getMaxItems($scope.field);
       };
 
-      // is this multiple cardinality?
       $scope.hasMin = function () {
         return $scope.field.hasOwnProperty('minItems');
       };
@@ -355,7 +349,6 @@ define([
         $scope.status.isopen = open;
       };
 
-      // does this field allow multiple cardinality?
       $scope.allowsRequired = function () {
         const result = FieldTypeService.getFieldTypes().filter(function (obj) {
           return obj.cedarType === schemaService.getInputType($scope.field);
@@ -363,7 +356,6 @@ define([
         return result.length > 0 && result[0].allowsRequired && !dms.isRootNode($scope.parentElement, $scope.field);
       };
 
-      // does this field allow multiple cardinality?
       $scope.allowsMultiple = function () {
         const result = FieldTypeService.getFieldTypes().filter(function (obj) {
           return obj.cedarType === schemaService.getInputType($scope.field);
@@ -485,12 +477,6 @@ define([
 
       // try to deselect the field if it is active
       $scope.$on("saveForm", function () {
-        //console.log('on saveForm', $scope.isFirstLevel());
-        //update keys to new titles if necessary
-        // if ($scope.isFirstLevel()) {
-        //   $scope.relabelField($scope.getTitle());
-        // }
-
         const action = $scope.isEditState() && !$scope.canDeselect($scope.field) ? 'add' : 'remove';
         $scope.$emit("invalidFieldState",
             [action, dms.getTitle($scope.field), dms.getId($scope.field)]);
@@ -511,15 +497,12 @@ define([
       };
       setDirectory();
 
-      //var field = dms.schemaOf($scope.field);
-
       // Checking each field to see if required, will trigger flag for use to see there is required fields
       if ($scope.hasValueConstraint() && schemaService.isRequired($scope.field)) {
         $scope.$emit('formHasRequiredfield._uis');
       }
 
       const parseField = function () {
-        //console.log("**ParseField")
         if ($scope.field) {
           const min = schemaService.getMinItems($scope.field) || 0;
           if (!schemaService.isCardinalElement($scope.field)) {
@@ -649,8 +632,6 @@ define([
         }
       };
 
-      // Updates the model for fields whose values have been constrained using controlled terms
-
       // Set the UI with the values (@value) from the model
       $scope.updateUIFromModel = function () {
         var inputType = schemaService.getInputType($scope.field);
@@ -703,10 +684,6 @@ define([
       $scope.isCheckboxListRadio = function () {
         return schemaService.isCheckboxListRadio($scope.field);
       };
-
-      // $scope.setMultipleChoice = function (field, multipleChoice) {
-      //   dms.setMultipleChoice(field, multipleChoice);
-      // };
 
       $scope.setMultipleChoice = function (field, multipleChoice) {
         if (!dms.isRootNode($scope.parentElement, field)) {
@@ -783,7 +760,7 @@ define([
         });
       };
 
-      // get the class description from the addedFields map
+      // get the class preferred label from the addedFields map
       $scope.getPrefLabel = function (item) {
         let result = "";
         if ($scope.addedFields && $scope.addedFields.has(item)) {
@@ -792,7 +769,7 @@ define([
         return result;
       };
 
-      // get the class description from the the addedFields map
+      // get the class description from the addedFields map
       $scope.getClassDescription = function (item) {
         let result = "";
         if ($scope.addedFields && $scope.addedFields.has(item)) {
@@ -842,18 +819,10 @@ define([
         dms.deleteFieldAddedValueSet(valueSet, $scope.field);
       };
 
-      // $scope.getOntologyCode = function (ontology) {
-      //   const ontologyDetails = controlledTermDataService.getOntologyByLdId(ontology);
-      // };
-
       $scope.getPropertyLabel = function () {
         const labels = dms.getPropertyLabels($scope.parentElement);
         return (labels && labels[$scope.fieldKey]) ? labels[$scope.fieldKey] : '';
       };
-
-      // $scope.getLabel = function () {
-      //   return $scope.getPropertyLabel() || $scope.getTitle();
-      // };
 
       $scope.getPreferredLabel = function (field) {
         return dms.getPreferredLabel(field || $scope.field);
@@ -899,7 +868,6 @@ define([
         UIUtilService.showModal(options);
       };
 
-      // show the controlled terms modal
       $scope.hideModal = function () {
         UIUtilService.hideModal();
       };
@@ -989,9 +957,6 @@ define([
             }
           }, 1000);
         };
-
-        //addPopover($scope);
-
       },
       replace    : true,
       link       : linker

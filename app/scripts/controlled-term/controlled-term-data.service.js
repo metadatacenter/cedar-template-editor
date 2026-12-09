@@ -129,7 +129,6 @@ define([
         UIMessageService.showBackendError($translate.instant("TERMINOLOGY.errorTerminology"), err);
       } else {
         UIMessageService.flashWarning("TERMINOLOGY.errorBioPortal")
-        //UIMessageService.showBackendError($translate.instant("TERMINOLOGY.errorBioPortal"), err);
       }
       return err;
     }
@@ -657,37 +656,6 @@ define([
           }
       );
     }
-
-    // This is a more complex version of the previous function. It uses BioPortal subtree search for autocomplete. This is not needed for a small amount of values.
-    //function autocompleteValueSetClasses(query, vsCollection, vsId) {
-    //  var searchUrl = base;
-    //  var acronym = vsCollection.substr(vsCollection.lastIndexOf('/') + 1);
-    //  // If the VS belongs to CEDARVS we return all values because the search subtree used below does not work for provisional value sets
-    //  if ((query == '*') || (acronym == 'CEDARVS')) {
-    //    // use descendants
-    //    //searchUrl += 'ontologies/NLMVS/classes/' + encodeURIComponent(uri) + '/descendants?display_context=false&display_links=false';
-    //    return getValuesInValueSet(acronym, vsId).then(function (r) {
-    //      var response = {};
-    //      response["collection"] = r;
-    //      return response;
-    //    }).catch(function (err) {
-    //      UIMessageService.showBackendError("Error when calling terminology server to retrieve values in value set",
-    //          err);
-    //      return err;
-    //    });
-    //  } else {
-    //    //searchUrl += 'search?q=' + query.replace(/[\s]+/g,
-    //    //        '+') + '&ontology=NLMVS&suggest=true&display_context=false&display_links=false&subtree_root_id=' + encodeURIComponent(uri) + '&pagesize=20'
-    //    var searchUrl = base + 'search?q=' + encodeURIComponent(query) + '&scope=classes' + '&sources=' + acronym +
-    //        '&subtree_root_id=' + encodeURIComponent(vsId) + "&suggest=true&page=1&page_size=100";
-    //    return $http.get(searchUrl, http_default_config).then(function (response) {
-    //      return response.data;
-    //    }).catch(function (err) {
-    //      UIMessageService.showBackendError("Error when calling BioPortal to perform search", err);
-    //      return err;
-    //    });
-    //  }
-    //};
 
   }
 });

@@ -204,7 +204,6 @@ define([
                     vm.selectedDestination = resource;
                     vm.currentDestination = resource;
                     vm.destinationPathInfo = response.pathInfo;
-                    //vm.destinationPath = vm.destinationPathInfo.pop();
 
                   },
                   function (error) {
@@ -310,8 +309,6 @@ define([
                 case CONST.resourceType.FIELD:
                   result += "fa-file-code-o";
                   break;
-                  //result += "fa-sitemap";
-                  //break;
               }
             }
             return result;

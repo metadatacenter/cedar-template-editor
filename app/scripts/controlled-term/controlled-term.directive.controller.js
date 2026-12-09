@@ -179,7 +179,6 @@ define([
          * Add ontology type to JSON.
          */
         let properties = $rootScope.propertiesOf(vm.field);
-        // var selfUrl = controlledTermService.getSelfUrl(selection);
         if (angular.isArray(properties['@type'].oneOf[0].enum)) {
           properties['@type'].oneOf[0].enum.push(selection["@id"]);
           properties['@type'].oneOf[1].items.enum.push(selection["@id"]);
@@ -189,10 +188,6 @@ define([
         }
       }
       vm.startOver();
-
-      //$element.parents("#" + vm.modalId).modal({show: false, backdrop: "static"});
-      //$element.parents(".controlled-terms-modal-vm.filterSelector").hide();
-
 
       var id = DataManipulationService.getId(vm.field);
       $rootScope.$broadcast('field:controlledTermAdded', ['', id, '', '']);
@@ -621,9 +616,7 @@ define([
             'prefLabel': args.class.prefLabel,
             'type'     : 'OntologyClass',
             'label'    : args.class.prefLabel,
-            //'default': false,
             'source'   : args.ontology.details.ontology.acronym,
-            //'provisionalClass': true,
           };
           addOntologyClassToValueConstraint(constraint);
         }
@@ -743,27 +736,13 @@ define([
           }
           // The 'true' parameter below ensures that the selectedClass is watched 'by value'. That means that if any of
           // its parameters changes, the watcher will be called. This is important because the hasChildren parameter
-          // is not immediately updated. By
+          // is not immediately updated.
         }, true);
 
-    // If the selected property changes, the constraints need to be updated
     $scope.$watch(function () {
           return vm.selectedProperty;
         },
         function (value) {
-          //if (!value) {
-          //  // 'add class' selected by default
-          //  vm.stageValueConstraintAction = 'add_class';
-          //}
-          //else {
-          //  if (value.type == "OntologyClass" || value.type == "Value") {
-          //    vm.stageValueConstraintAction = 'add_class';
-          //    vm.stageOntologyClassValueConstraint(value);
-          //  }
-          //  else if (value.type == "ValueSet") {
-          //    vm.stageValueConstraintAction = 'add_entire_value_set';
-          //  }
-          //}
         });
 
     // If the selected ontology changes, the constraints need to be updated

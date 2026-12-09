@@ -594,19 +594,6 @@
                     <div class="ellipsis" style="width:150px;">
 
                       <!-- Version number -->
-<!--                      <div ng-if="(!dc.isPublished(resource) && dc.getResourceVersion(resource) != '0.0.1')"-->
-<!--                           style="display:inline; font-size: 12px"-->
-<!--                           uib-tooltip="{{'GENERIC.DraftVersion' | translate}}"-->
-<!--                           tooltip-placement="top">-->
-<!--                        {{dc.getResourceVersion(resource)}}-->
-<!--                      </div>-->
-<!--                      <div ng-if="dc.isPublished(resource)"-->
-<!--                           style="display:inline; font-size: 12px"-->
-<!--                           uib-tooltip="{{'GENERIC.PublishedVersion' | translate}}"-->
-<!--                           tooltip-placement="top">-->
-<!--                        {{dc.getResourceVersion(resource)}}-->
-<!--                      </div>-->
-                      <!-- Version number -->
                       <div ng-if="!dc.isPublished(resource)" style="display: inline">
                         <i class="fa fa-globe" style="visibility:hidden"></i><span
                           ng-show="dc.getResourceVersion(resource) != '0.0.1'"
@@ -636,38 +623,6 @@
                            tooltip-placement="top">
                         <i class="action fa fa-external-link-square isOpenImplicitly" style="font-size:18px">&nbsp;</i>
                       </div>
-                      <!-- Globe icon -->
-<!--                      <div ng-if="dc.isPublished(resource)" style="display:inline; float:right;"-->
-<!--                           uib-tooltip="{{'GENERIC.PublishedVersion' | translate}}"-->
-<!--                           tooltip-placement="top">-->
-<!--                        <i class="action fa fa-globe" style="font-size:18px">&nbsp;</i>-->
-<!--                      </div>-->
-
-
-
-
-
-                      <!---->
-
-
-
-<!--                      &lt;!&ndash; Trusted badge &ndash;&gt;-->
-<!--                      <div ng-if="dc.getTrustedBy(resource)"-->
-<!--                           style="display:inline; float:right"-->
-<!--                           uib-tooltip="{{'GENERIC.TrustedBy' | translate}} {{dc.getTrustedBy(resource)}}">-->
-<!--                        <i class="fa fa-shield" style="font-size:18px">&nbsp;</i>-->
-<!--                      </div>-->
-
-<!--                      &lt;!&ndash; OpenView icon &ndash;&gt;-->
-<!--                      <div ng-if="dc.isOpen(resource)"-->
-<!--                           style="display:inline; float:right; color:#aaa"-->
-<!--                           uib-tooltip="{{'GENERIC.IsOpen' | translate}}"-->
-<!--                           tooltip-placement="left">-->
-<!--                        <i class="action fa fa-external-link-square" style="font-size:18px">&nbsp;</i>-->
-<!--                      </div>-->
-
-
-
                     </div>
                     <div class="flex" style="width:80px;justify-content:flex-end;">
 
@@ -1038,22 +993,6 @@
             </div>
 
             <div class="info" ng-if="dc.getSelectedNode()">
-              <!--<div class="flex flex-wrap padding-top" ng-if="dc.getSelected()">
-                <div class="field-label ng-cloak" translate>Parent folder id</div>
-                <div class="owner-name"> {{dc.getSelectedParentFolderId()}}</div>
-                <div>
-                  <button
-                      style="background:transparent;"
-                      type="button"
-                      uib-tooltip='{{"HELP.copyParentFolderId" | translate}}'
-                      tooltip-trigger
-                      tooltip-animation="false"
-                      tooltip-placement="auto"
-                      data-toggle="tooltip"
-                      ng-click="dc.copyParentFolderId2Clipboard()"><i class="fa fa-copy graytext"></i></button>
-                </div>
-              </div>-->
-
               <div class="flex flex-wrap padding-top" ng-if="dc.getSelected() && dc.hasDOI()">
                 <div class="field-label ng-cloak" translate>DOI</div>
                 <div class="owner-name"> <a href="{{dc.getDOI()}}" target="_blank">{{dc.getDOI()}}</a></div>

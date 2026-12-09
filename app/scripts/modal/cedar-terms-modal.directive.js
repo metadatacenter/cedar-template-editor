@@ -202,7 +202,7 @@ define([
             return dup;
           };
 
-          // initialize the share dialog
+          // initialize the terms dialog
           vm.openTerms = function (resource, actions) {
             vm.isloading = true;
             autocompleteService.clearResults(vm.id, vm.term);
@@ -220,7 +220,6 @@ define([
                   sourceUri   : found['sourceUri'],
                   source      : found['source'],
                   acronym     : found['source'],
-                  //acronym     : vm.getAcronym(found['sourceUri'], found['@id'], found['type'], found),
                   type        : found['type'],
                   id          : found['id'],
                   vsCollection: found['vsCollection']
@@ -234,7 +233,6 @@ define([
             });
           };
 
-          // on modal close, scroll to the top the cheap way
           vm.hideModal = function () {
             vm.modalVisible = false;
           };
@@ -285,10 +283,9 @@ define([
             return merged;
           };
 
-          // callback to load more resources for the current folder
+          // callback to load more autocomplete terms
           vm.loadMore = function () {
 
-            // are we currently loading?
             if (!vm.isloading) {
               vm.isloading = true;
 
@@ -308,7 +305,6 @@ define([
                       source      : found['source'],
                       acronym     : found['source'],
                       termUri     : found['@id'],
-                      //acronym     : vm.getAcronym(found['sourceUri'], found['@id'], found['type'], found),
                       type        : found['type'],
                       id          : found['id'],
                       vsCollection: found['vsCollection']

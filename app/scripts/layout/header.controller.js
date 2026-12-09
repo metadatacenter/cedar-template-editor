@@ -70,11 +70,6 @@ define([
       return $translate.instant(UIUtilService.getLockReason() || 'TEMPLATEEDITOR.lock.generic');
     };
 
-    // vm.windowHistoryBack = function() {
-    //   vm.confirmedBack = false;
-    //   $window.history.back();
-    // };
-
     vm.confirmBack = function () {
       vm.confirmedBack = true;
 
@@ -128,7 +123,6 @@ define([
       $window.scrollTo(0, 0);
 
     };
-    // share this with root
     $rootScope.goToHome = vm.goToHome;
 
     vm.search = function (searchTerm) {
@@ -325,15 +319,12 @@ define([
       $rootScope.confirmedBack = false;
     });
 
-    // clear the modal fade on location change
+    // Close any open Bootstrap modal instead of navigating away.
     $rootScope.$on('$locationChangeStart', function (event) {
 
-      // Select open modal(s)
       var $openModalSelector = jQuery(".modal.fade.in");
       if (($openModalSelector.data('bs.modal') || {}).isShown == true) {
-        // Close open modal(s)
         $openModalSelector.modal("hide");
-        // Prevent page transition
         event.preventDefault();
       }
 

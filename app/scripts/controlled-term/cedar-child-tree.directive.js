@@ -26,8 +26,6 @@ define([
 
     return directive;
 
-    //cedarChildTreeController.$inject = ['$rootScope', '$scope', 'controlledTermDataService'];
-
     function linker(scope, element, attrs) {
 
       // Recycle function to add nest children under parent element

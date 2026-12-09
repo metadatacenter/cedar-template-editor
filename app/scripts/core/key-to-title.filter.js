@@ -10,7 +10,7 @@ define([
 
   function keyToTitle() {
     return function (input) {
-      // Caml case to spaces
+      // Convert camelCase to spaces
       input = input.replace(/([A-Z]+)/g, " $1").replace(/([A-Z][a-z])/g, " $1");
       input = input.replace(/_/g, ' ').toUpperCase();
       return input;

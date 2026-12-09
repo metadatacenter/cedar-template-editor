@@ -228,7 +228,6 @@ define([
           }
 
           function getDefaultSearchQuery() {
-            //return isFieldTypesMode() ? vm.fieldName : '';
             return vm.fieldName;
           }
 
@@ -249,7 +248,6 @@ define([
 
           function reset(keepSearchScope, keepCreationMode, keepSearchQuery, keepOntologies, keepSelectedOntologies) {
             if (!keepSearchScope) {
-              // vm.searchScope = vm.searchFor;
               vm.searchOptionsVisible = false;
             }
             if (!keepCreationMode) {
@@ -569,7 +567,6 @@ define([
                 else if (isSearchingOntologies()) {
                   reset(true, true, true, true, true);
                   loadOntologies(vm.searchQuery);
-                  //searchRegexp(vm.searchQuery);
                 }
               });
 

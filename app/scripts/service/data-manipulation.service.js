@@ -55,21 +55,16 @@ define([
           }
         };
 
-        // Returns the field schema. If the field is defined as an array, this function will return field.items, because the schema is defined at that level.
         service.schemaOf = function (node) {
           return service.getFieldSchema(node);
         };
 
-
-        // returns the properties of a template, element, or field schema
         service.propertiesOf = function (node) {
           if (node) {
             return service.schemaOf(node).properties;
           }
         };
 
-
-        // does the node have this property in its property array?
         service.hasProperty = function (node, key) {
           return node && service.propertiesOf(node).hasOwnProperty(key)
         };
@@ -470,14 +465,6 @@ define([
         };
 
 
-        // is this a multiple choice list?
-        // service.isMultipleChoice = function (node) {
-        //   if (service.schemaOf(node)._valueConstraints) {
-        //     return service.schemaOf(node)._valueConstraints.multipleChoice;
-        //   }
-        // };
-
-        // is this a multiple choice list?
         service.isMultipleChoice = function (node) {
           if (service.schemaOf(node)._valueConstraints) {
             return service.schemaOf(node)._valueConstraints.multipleChoice;
@@ -486,23 +473,19 @@ define([
           }
         };
 
-        // is this a checkbox, or a multiple choice list field?
         service.isMultipleChoiceField = function (node) {
           return ((service.getInputType(node) === 'checkbox') || (service.isMultipleChoice(node)));
         };
 
-        // is this a radio, or a sigle-choice ?
         service.isSingleChoiceListField = function (node) {
           var inputType = service.getInputType(node);
           return ((inputType === 'radio') || ((inputType === 'list') && !service.isMultipleChoice(node)));
         };
 
-        // is this a youTube field?
         service.isYouTube = function (node) {
           return (service.getInputType(node) === 'youtube');
         };
 
-        // is this richText?
         service.isRichText = function (node) {
           return (service.getInputType(node) === 'richtext');
         };
@@ -512,32 +495,26 @@ define([
           return $sce.trustAsHtml(service.getContent(node));
         };
 
-        // is this an image?
         service.isImage = function (node) {
           return (service.getInputType(node) === 'image');
         };
 
-        // is this a section break?
         service.isSectionBreak = function (node) {
           return (service.getInputType(node) === 'section-break');
         };
 
-        // is this a page break?
         service.isPageBreak = function (node) {
           return (service.getInputType(node) === 'page-break');
         };
 
-        // is this an orcid field?
         service.isOrcid = function (node) {
           return (service.getInputType(node) === 'ext-orcid');
         };
 
-        // is this a ror field?
         service.isRor = function (node) {
           return (service.getInputType(node) === 'ext-ror');
         };
 
-        // is this a pfas field?
         service.isPfas = function (node) {
           return (service.getInputType(node) === 'ext-pfas');
         };
@@ -559,11 +536,9 @@ define([
           return Number.isInteger(value) && value > 0 ? value : undefined;
         };
 
-        // is this a rrid field?
         service.isRrid = function (node) {
           return (service.getInputType(node) === 'ext-rrid');
         };
-        // is this a pubmed field?
         service.isPmid = function (node) {
           return (service.getInputType(node) === 'ext-pmid');
         };
@@ -827,14 +802,10 @@ define([
           }
           if (key !== newKey) {
 
-            // get the new key
             var properties = service.propertiesOf(schema);
-            //var newKey = service.getAcceptableKey(properties, service.getFieldName(newTitle), key);
 
-            // Rename the key at the schema.properties level
             service.renameKeyOfObject(properties, key, newKey);
 
-            // Rename the key in the @context
             if (properties["@context"] && properties["@context"].properties) {
               service.renameKeyOfObject(properties["@context"].properties, key, newKey);
             }
@@ -843,23 +814,19 @@ define([
               properties["@context"].required[idx] = newKey;
             }
 
-            // Rename the key in the 'order' array
             if (schema._ui.order) {
               schema._ui.order = service.renameItemInArray(schema._ui.order, key, newKey);
             }
 
-            // Rename key in the 'required' array
             if (schema.required) {
               schema.required = service.renameItemInArray(schema.required, key, newKey);
             }
 
-            // Rename key in the 'propertyLabels' array
             if (schema['_ui']['propertyLabels']) {
               delete schema['_ui']['propertyLabels'][key];
               schema['_ui']['propertyLabels'][newKey] = label;
             }
 
-            // Rename key in the 'propertyDescriptions' array
             if (schema['_ui']['propertyDescriptions']) {
               delete schema['_ui']['propertyDescriptions'][key];
               schema['_ui']['propertyDescriptions'][newKey] = description;
@@ -1027,7 +994,6 @@ define([
           const schema = service.schemaOf(node);
           schema._tmp = schema._tmp || {};
           if (!schema._tmp.hasOwnProperty('expanded')) {
-            // schema._tmp.expanded = !DataUtilService.isElement(node);
             schema._tmp.expanded = true;
           }
           return (schema._tmp.expanded || false);
@@ -1136,14 +1102,12 @@ define([
           }
         };
 
-        // get the propertyLabel out of this node
         service.getPropertyLabels = function (node) {
           if (node) {
             return service.schemaOf(node)['_ui']['propertyLabels'];
           }
         };
 
-        // get the propertyLabel out of this node
         service.getPropertyDescriptions = function (node) {
           if (node) {
             return service.schemaOf(node)['_ui']['propertyDescriptions'];
@@ -1206,7 +1170,6 @@ define([
               field._ui.inputType = inputType;
             }
           }
-          //field._ui.inputType = inputType;
 
           // A temporal field carries the precision it is read at. Only the field's own settings
           // panel used to write it, so a date added and saved without opening that panel was
@@ -1228,12 +1191,8 @@ define([
             valueAtType.type = 'string';
             valueAtType.format = 'uri';
             if (inputType === 'date') {
-              //valueAtType.enum = ['xsd:dateTime'];
-              // Make @type required
               field.required.push('@type');
             } else if (inputType === 'numeric') {
-              //valueAtType.enum = ['xsd:decimal'];
-              // Make @type required
               field.required.push('@type');
             }
             delete field.properties['@type'];
@@ -1258,13 +1217,6 @@ define([
             delete field.required
           }
 
-          // // The value of the link field is a URI, and note that @id cannot be null
-          // if (inputType == "attribute-value") {
-          //   //field.properties["schema:isBasedOn"] = {"@type": "@id"};
-          //   // field.minItems = 0;
-          //   // service.cardinalizeField(field);
-          // }
-
           // Set default schema title and description
           const defaultTitle = $translate.instant("GENERIC.Untitled");
           service.setFieldSchemaTitleAndDescription(field, defaultTitle);
@@ -1274,7 +1226,6 @@ define([
         };
 
 
-        // Function that generates a basic field definition
         service.isStaticField = function (field) {
           const schema = service.schemaOf(field);
           const type = schema._ui.inputType;
@@ -1773,8 +1724,8 @@ define([
           if (index > -1) {
             templateOrElement.required.splice(index, 1);
           }
-          // If the required field is empty, delete it. Note that empty 'required' seem to be valid in JSON Schema, however
-          // (http://json-schema.org/latest/json-schema-validation.html#rfc.section.6.17)
+          // Delete 'required' if empty; JSON Schema draft-04 forbids an empty 'required' array
+          // (http://json-schema.org/latest/json-schema-validation.html#rfc.section.6.17).
           if (templateOrElement.required.length === 0) {
             delete templateOrElement.required;
           }
@@ -1790,8 +1741,8 @@ define([
             if (index >= 0) {
               schema.properties["@context"].required.splice(index, 1);
             }
-            // If the required field is empty, delete it. Note that empty 'required' seem to be valid in JSON Schema, however
-            // (http://json-schema.org/latest/json-schema-validation.html#rfc.section.6.17)
+            // Delete 'required' if empty; JSON Schema draft-04 forbids an empty 'required' array
+            // (http://json-schema.org/latest/json-schema-validation.html#rfc.section.6.17).
             if (schema.properties["@context"].required.length === 0) {
               delete schema.properties["@context"].required;
             }
@@ -1922,8 +1873,6 @@ define([
 
           return result;
         };
-
-        // does this field have a value constraint?
 
         service.getValueConstraint = function (node) {
           return service.schemaOf(node)._valueConstraints;
@@ -2075,11 +2024,9 @@ define([
               delete properties["@type"].oneOf[1].items.enum;
             }
           }
-          // Following call is breaking the validation so commented out at January 11, 2024
-          // service.initializeSchema(node);
+          // Do not call service.initializeSchema(node) here; it breaks schema validation.
         };
 
-        // delete the branch in valueConstraints
         service.deleteFieldAddedBranch = function (branch, node) {
 
           var valueConstraints = service.schemaOf(node)._valueConstraints;
@@ -2092,7 +2039,6 @@ define([
           service.initializeSchema(node);
         };
 
-        // get the ontologyCLass in valueConstraints
         service.getFieldAddedClassByUri = function (uri, node) {
           var valueConstraints = service.schemaOf(node)._valueConstraints;
           for (var i = 0, len = valueConstraints.classes.length; i < len; i += 1) {
@@ -2102,7 +2048,6 @@ define([
           }
         };
 
-        // delete the ontologyCLass in valueConstraints
         service.deleteFieldAddedClass = function (ontologyClass, node) {
 
           var valueConstraints = service.schemaOf(node)._valueConstraints;
@@ -2115,7 +2060,6 @@ define([
           service.initializeSchema(node);
         };
 
-        // delete the ontology in valueConstraints
         service.deleteFieldAddedOntology = function (ontology, node) {
 
           var valueConstraints = service.schemaOf(node)._valueConstraints;
@@ -2128,7 +2072,6 @@ define([
           service.initializeSchema(node);
         };
 
-        // delete the valueSet in valueConstraints
         service.deleteFieldAddedValueSet = function (valueSet, node) {
 
           var valueConstraints = service.schemaOf(node)._valueConstraints;
@@ -2332,22 +2275,18 @@ define([
           }
         };
 
-        // does this field allow the hidden attribute?
         service.allowsHidden = function (node) {
           return (service.schemaOf(node)._ui.inputType === 'textfield');
         };
 
-        // does this field allow the hidden attribute?
         service.allowsDefault = function (node) {
           return (service.schemaOf(node)._ui.inputType === 'textfield');
         };
 
-        // is this field hidden?
         service.isHidden = function (node) {
           return service.schemaOf(node)._ui.hidden || false;
         };
 
-        // toggle the hidden field attribute
         service.setHidden = function (node, value) {
           service.schemaOf(node)._ui.hidden = value;
         };

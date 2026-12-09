@@ -3,7 +3,6 @@
 define([
   'angular'
 ], function (angular) {
-  // TODO: required by template module; more?
   angular.module('cedar.templateEditor.service.stagingService', [])
       .service('StagingService', StagingService);
 
@@ -94,9 +93,8 @@ define([
       var field = DataManipulationService.generateField(fieldType, firstClassField);
       UIUtilService.setSelected(field);
 
-      // is it a checkbox, list, or radio field?
       if (schemaService.isCheckboxListRadioType(fieldType)) {
-        if (fieldType === 'checkbox') { // multiple choice field (checkbox)
+        if (fieldType === 'checkbox') {
           field.items._valueConstraints.multipleChoice = true;
           field.items._valueConstraints.literals = [
             {
@@ -104,7 +102,7 @@ define([
             }
           ];
         }
-        else { // single choice field (radio or single-choice list)
+        else {
           field._valueConstraints.multipleChoice = false;
           field._valueConstraints.literals = [
             {
@@ -114,22 +112,18 @@ define([
         }
       }
 
-      // Converting title for irregular character handling
-      var fieldName = DataManipulationService.generateGUID(); //field['@id'];
+      var fieldName = DataManipulationService.generateGUID();
 
       // A new child has no property identity yet. The repository assigns its
       // @context mapping when the schema is stored; the Designer only supplies
       // one when the author explicitly chooses a vocabulary property.
 
-      // Evaluate cardinality
       if (!DataManipulationService.firstClassField(form, field)) {
         schemaService.cardinalizeField(field);
       }
 
-      // Add field to the form.properties object
       form.properties[fieldName] = field;
 
-      // Add field to the form.required array if it's not static
       if (!schemaService.isStaticField(field) && !schemaService.isAttributeValueType(field)) {
         form = DataManipulationService.addKeyToRequired(form, fieldName);
       }
@@ -157,26 +151,20 @@ define([
             var clonedElement = response.data;
             UIUtilService.setSelected(clonedElement);
 
-            // Converting title for irregular character handling
             var title = DataManipulationService.getTitle(clonedElement);
             var description = DataManipulationService.getDescription(clonedElement);
             var elName = DataManipulationService.getFieldName(title);
             elName = DataManipulationService.getAcceptableKey(form.properties, elName);
 
-            // Evaluate cardinality
             schemaService.cardinalizeField(clonedElement);
 
-            // Add field to the element.properties object
             form.properties[elName] = clonedElement;
 
-            // Add element to the form.required array
             form = DataManipulationService.addKeyToRequired(form, elName);
 
-            // push to order array
             form._ui.order = form._ui.order || [];
             form._ui.order.push(elName);
 
-            // add to property label and description
             form._ui.propertyLabels = form._ui.propertyLabels || {};
             form._ui.propertyLabels[elName] = title;
             form._ui.propertyDescriptions = form._ui.propertyDescriptions || {};
@@ -202,21 +190,16 @@ define([
             var clonedElement = response.data;
             UIUtilService.setSelected(clonedElement);
 
-            // Converting title for irregular character handling
             var title = DataManipulationService.getTitle(clonedElement);
             var description = DataManipulationService.getDescription(clonedElement);
             var elName = DataManipulationService.getFieldName(title);
             elName = DataManipulationService.getAcceptableKey(form.properties, elName);
 
-
-
-            // Evaluate cardinality
             if (dms.isCheckboxType(clonedElement) || dms.isListMultiAnswerType(clonedElement) ) {
               clonedElement.minItems = 1;
             }
             schemaService.cardinalizeField(clonedElement);
 
-            // Add field to the element.properties object
             form.properties[elName] = clonedElement;
 
             // Add field to the form.required array if it's not static. This is a
@@ -256,19 +239,15 @@ define([
 
       UIUtilService.setSelected(clonedElement);
 
-      // Converting title for irregular character handling
       var title = DataManipulationService.getTitle(clonedElement);
       var description = DataManipulationService.getDescription(clonedElement);
       var elName = DataManipulationService.getFieldName(title);
       elName = DataManipulationService.getAcceptableKey(form.properties, elName);
 
-      // Evaluate cardinality
       schemaService.cardinalizeField(clonedElement);
 
-      // Add field to the element.properties object
       form.properties[elName] = clonedElement;
 
-      // Add element to the form.required array
       form = DataManipulationService.addKeyToRequired(form, elName);
 
       form._ui.order = form._ui.order || [];
@@ -291,9 +270,8 @@ define([
       var field = DataManipulationService.generateField(fieldType);
       UIUtilService.setSelected(field);
 
-      // is it a checkbox, list, or radio field?
       if (schemaService.isCheckboxListRadioType(fieldType)) {
-        if (fieldType === 'checkbox') { // multiple choice field (checkbox)
+        if (fieldType === 'checkbox') {
           field.items._valueConstraints.multipleChoice = true;
           field.items._valueConstraints.literals = [
             {
@@ -301,7 +279,7 @@ define([
             }
           ];
         }
-        else { // single choice field (radio or single-choice list)
+        else {
           field._valueConstraints.multipleChoice = false;
           field._valueConstraints.literals = [
             {
@@ -311,16 +289,12 @@ define([
         }
       }
 
-      // Converting title for irregular character handling
-      var fieldName = DataManipulationService.generateGUID(); //field['@id'];
+      var fieldName = DataManipulationService.generateGUID();
 
-      // Evaluate cardinality
       schemaService.cardinalizeField(field);
 
-      // Adding field to the element.properties object
       element.properties[fieldName] = field;
 
-      // Add field to the element.required array if it's not static
       if (!DataManipulationService.isStaticField(field) && !schemaService.isAttributeValueType(field)) {
         element = DataManipulationService.addKeyToRequired(element, fieldName);
       }
@@ -343,7 +317,6 @@ define([
       var field = DataManipulationService.generateField(fieldType, true);
       UIUtilService.setSelected(field);
 
-      //is it a checkbox, list, or radio field?
       if (schemaService.isCheckboxListRadioType(fieldType)) {
 
         field._valueConstraints.multipleChoice = false;

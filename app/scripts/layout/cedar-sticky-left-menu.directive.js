@@ -47,7 +47,6 @@ define([
         w.off('resize', windowResize);
       });
 
-      // Call to the function when the page is first loaded
       $document.ready(function () {
         windowResize();
         windowScroll();

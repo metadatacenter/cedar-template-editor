@@ -28,12 +28,12 @@ define([
       progressbar.complete();
     };
 
-    // Returns the current percent value the progressbar is at. Should'nt be needed.
+    // Returns the current percent value the progressbar is at.
     service.status = function () {
       return progressbar.status();
     };
 
-    // Sets the color of the progressbar and it's shadow. Use any valid HTML color
+    // Sets the color of the progressbar and its shadow. Use any valid HTML color.
     service.setColor = function (color) {
       return progressbar.setColor(color);
     };

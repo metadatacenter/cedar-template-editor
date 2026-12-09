@@ -83,13 +83,9 @@ define([
           singleFile: false
         };
         flowFactoryProvider.on('catchAll', function (event) {
-          //console.log('catchAll', arguments);
         });
-        // Can be used with different implementations of Flow.js
-        // flowFactoryProvider.factory = fustyFlowFactory;
 
-        //migrating from angular v1.5.8 to 1.7.0 angular.lowercase is not supported anymore
-        //following redefinition is used as a workaround
+        // AngularJS 1.7 removed angular.lowercase; restore it for legacy callers.
         angular.lowercase = function(text) {
           return text.toLowerCase();
         };

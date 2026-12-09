@@ -194,21 +194,17 @@ define([
             }
           };
 
-          // If the import process is complete, resets the modal. If the process is not complete, the user can reopen
-          // the modal and check the status.
           function resetModal(flow) {
-            //if (isImportComplete()) {
-              flow.cancel();
-              vm.uploadStatus = {
-                'submitted': false,
-                'paused'   : false,
-                'complete' : false,
-                'status'   : [],
-                'active'   : 0
-              };
-              vm.importStatus = {};
-              vm.importFileReport = {};
-            //}
+            flow.cancel();
+            vm.uploadStatus = {
+              'submitted': false,
+              'paused'   : false,
+              'complete' : false,
+              'status'   : [],
+              'active'   : 0
+            };
+            vm.importStatus = {};
+            vm.importFileReport = {};
           };
 
           function truncateString(str, maxLength) {

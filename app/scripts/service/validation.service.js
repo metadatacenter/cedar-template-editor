@@ -23,10 +23,7 @@ define([
       serviceId: "ValidationService"
     };
 
-    // validate the json that will be saved
     service.checkValidation = function () {
-      // const cee = document.querySelector('cedar-embeddable-editor');
-      // let node = jQuery.extend(true, {}, data);
       let node = jQuery.extend(true, {}, $rootScope.jsonToSave);
       if (node) {
         dms.stripTmps(node);
@@ -47,20 +44,17 @@ define([
       }
     };
 
-    // report validation status, errors and warnings
     service.logValidation = function (status, report) {
 
-      // tell everybody about the validation status
       $rootScope.$broadcast(CONST.eventId.form.VALIDATION, {state: status});
 
-      // try to parse the report
       if (report) {
         let r;
 
         try {
           r = JSON.parse(report);
         } catch (e) {
-          console.log(e); // error in the above string!
+          console.log(e);
         }
 
 

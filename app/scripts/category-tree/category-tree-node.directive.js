@@ -21,25 +21,21 @@ define([
       link: function (scope, element) {
         var treeNode = {
           init: function () {
-            // Init any vars
             scope.$watch('child.isExpanded', this.toggle.bind(this));
           },
 
           expand: function () {
-            this.domId = 'document-children-' + Math.floor(Math.random() * 10000);//scope.child['@id'];
+            this.domId = 'document-children-' + Math.floor(Math.random() * 10000);
             scope.helper = categoryTreeHelper;
 
-            // Insert child documents
             var template = '<category-tree id="{{ childrenId }}" category="child" helper="helper" callback="callback"></category-tree>';
             var html = $interpolate(template)({childrenId: this.domId});
             var childrenElement = $compile(html)(scope);
 
-            // Insert compiled template
             element.append(childrenElement);
           },
 
           collapse: function () {
-            // Remove child elements, if needed
             $('#' + this.domId).remove();
           },
 
@@ -52,7 +48,6 @@ define([
           }
         };
 
-        // Init
         treeNode.init();
       }
     };

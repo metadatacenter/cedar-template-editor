@@ -140,7 +140,6 @@ define([
         info: ontology,
         tree: controlledTermDataService.getRootClasses(ontology.id)
       }).then(function (values) {
-        //if ($scope.treeVisible == true) {
           if (values.tree && angular.isArray(values.tree)) {
             values.tree.sort(controlledTermService.sortOntologyTree);
             $scope.currentOntology = values;
@@ -152,7 +151,6 @@ define([
               alert(values.tree.statusText);
             }
           }
-        //}
         $scope.searchPreloader = false;
         return values;
       });

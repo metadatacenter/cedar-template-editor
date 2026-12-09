@@ -108,14 +108,11 @@ define([
     };
 
     service.doCall = function (httpConfigObject, thenFunction, catchFunction) {
-      //console.log(this.getTokenValidityMessage());
       var owner = this;
 
       return owner.getHttpPromise(httpConfigObject).then(function (response) {
         return thenFunction(response);
       }).catch(function (err) {
-        //console.log("Original backend call failed:");
-        //console.log(err);
         if ("data" in err && err.data !== null) {
           if (err.data.errorType == "authorization") {
             var handled = owner.handleAuthException(err);
@@ -130,7 +127,6 @@ define([
                   function (refreshed) {
                     if (refreshed) {
                       console.log("Token successfully refreshed");
-                      //console.log(UserService.getParsedToken());
                       console.log("Execute original call once again");
                       return owner.getHttpPromise(httpConfigObject).then(function (response) {
                         return thenFunction(response);
@@ -155,7 +151,6 @@ define([
             }
           }
         }
-        // original catch function
         return catchFunction(err);
       });
     };

@@ -15,9 +15,7 @@ define([
       var navbar = $(scope.target);
 
       var documentClick = function () {
-        // Check to see if navbar has been activated
         if (navbar.hasClass('in')) {
-          // Collapse #navbar
           navbar.collapse('hide');
         }
       };

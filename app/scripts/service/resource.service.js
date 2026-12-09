@@ -289,15 +289,6 @@ define([
           var response = {data: dummyData};
           successCallback(response.data);
           return;
-
-          /*var url = UrlService.facets();
-           authorizedBackendService.doCall(
-           httpBuilderService.get(url),
-           function (response) {
-           successCallback(response.data);
-           },
-           errorCallback
-           );*/
         }
 
         function getResourceDetailFromId(id, nodeType, successCallback, errorCallback) {

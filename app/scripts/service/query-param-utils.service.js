@@ -15,7 +15,6 @@ define([
     };
 
     service.init = function () {
-      // Code to initialize service
     };
 
     service.getFolderId = function () {

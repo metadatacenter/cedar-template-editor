@@ -207,7 +207,6 @@ define([
                       vm.selectedDestination = resource;
                       vm.currentDestination = resource;
                       vm.destinationPathInfo = response.pathInfo;
-                      //vm.destinationPath = vm.destinationPathInfo.pop();
 
                     },
                     function (error) {
@@ -287,7 +286,7 @@ define([
                 activeResourceTypes.push(value);
               }
             });
-            // always want to show folders, elements and field
+            // always want to show folders
             activeResourceTypes.push('folder');
             return activeResourceTypes;
           }
@@ -313,8 +312,6 @@ define([
                 case CONST.resourceType.FIELD:
                   result += "fa-file-code-o";
                   break;
-                  //result += "fa-sitemap";
-                  //break;
               }
             }
             return result;

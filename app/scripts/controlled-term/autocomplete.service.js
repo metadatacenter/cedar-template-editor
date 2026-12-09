@@ -15,30 +15,6 @@ define([
       autocompleteResultsCache: {}
     };
 
-    // // read the autosuggest cache
-    // service.getAutocompleteResults = function (id, query) {
-    //   if (angular.isUndefined(service.autocompleteResultsCache[id])) {
-    //     service.autocompleteResultsCache[id] = [];
-    //     service.autocompleteResultsCache[id][query] = {
-    //       'results': []
-    //     };
-    //   }
-    //
-    //   if (angular.isUndefined(service.autocompleteResultsCache[id][query])) {
-    //     service.autocompleteResultsCache[id][query] = {
-    //       'results': []
-    //     };
-    //   }
-    //
-    //   return service.autocompleteResultsCache[id][query].results;
-    // };
-    //
-    // service.getAutocompleteResultsCache = function (id, query) {
-    //   if (service.autocompleteResultsCache[id] && service.autocompleteResultsCache[id][query]) {
-    //     return service.autocompleteResultsCache[id][query].results;
-    //   }
-    // };
-
     service.sortAutocompleteResults = function (field_id, query) {
       if (query == '*') { // When the query is not *, the user typed a query. In that case, BioPortal already will sort the results so we don't want to sort them
         service.autocompleteResultsCache[field_id][query].results.sort(function (a, b) {
@@ -341,11 +317,9 @@ define([
           if (action.action == 'move') {
 
             if (!service.hasTerm(id, query, action.sourceUri, action['@id'])) {
-              //let uriArr = action.sourceUri.split('/');
               let classId = action['termUri'];
 
               if (action.type == "Value") {
-                //let vsCollection = uriArr[uriArr.length - 2];
                 let vsCollection = action.source;
 
                 var promise =

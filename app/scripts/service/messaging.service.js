@@ -124,19 +124,14 @@ define([
     };
 
     service.showNotifications = function (data) {
-      //console.log('showNotifications');
       var messages = data.messages;
       messages.forEach(function (msg) {
-        //console.log("flush");
         UIMessageService.flashMessageNotification(msg);
-        //console.log("markMessageAsNotified:");
-        //console.log(msg)
         service.markMessageAsNotified(msg);
       });
     };
 
     service.markMessageAsNotified = function (msg) {
-      //console.log('markMessageAsNotified');
       var url = UrlService.messagingPatchMessage(msg['id']);
       var patch = {
         'notificationStatus': 'notified'
@@ -146,8 +141,6 @@ define([
       AuthorizedBackendService.doCall(
           req,
           function (response) {
-            // do nothing
-            //console.log("PATCHED");
           },
           function (error) {
             console.log("The messaging server is not responding!");

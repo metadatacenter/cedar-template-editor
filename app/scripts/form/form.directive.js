@@ -63,11 +63,6 @@ define([
 
         };
 
-        // // rename the key of a child in the form
-        // $scope.renameChildKey = function (child, newKey) {
-        //   dms.renameChildKey($scope.form, child, newKey);
-        // };
-
         $scope.addPopover = function () {
           //Initializing Bootstrap Popover fn for each item loaded
           $timeout(function () {

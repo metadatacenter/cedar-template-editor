@@ -56,7 +56,7 @@ define(['app', 'angular'], function (app) {
     }));
 
 
-    // Mock the controlledTermDirectiveControlled because we don't need it for these tests
+    // Mock the controlledTermDirectiveController because we don't need it for these tests
     beforeEach(function () {
       module('cedar.templateEditor.controlledTerm.controlledTermDirectiveController',
           function ($provide, $controllerProvider) {

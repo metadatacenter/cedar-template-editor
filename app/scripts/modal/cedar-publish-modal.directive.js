@@ -26,8 +26,6 @@ define([
           vm.newFolderName = '';
           vm.selectedOption = 'clone'; // Default to clone option for draft versions
 
-
-          // on modal close, scroll to the top the cheap way
           function hideModal() {
             vm.modalVisible = false;
           }

@@ -1,7 +1,7 @@
 /* Overriding Bootstrap library variables */
 @grid-float-breakpoint: 999999px;
 
-/* Definine local variables */
+/* Define local variables */
 @container-cedar-medium: 952px;
 
 @top-nav-color: rgba(21, 53, 53, 0.98); // top nav and controls bar
@@ -54,7 +54,6 @@
 
 @primary-text: #0F7686;
 @secondary-text: #5A6D7E;
-//@search-input: rgba(50, 119, 119, 0.46);
 @search-input: rgba(232, 232, 232, 0.1);
 
 @button-template: lighten(@template-color, 10%);
@@ -102,7 +101,7 @@
   background: lighten(@logo-light-color, 20%); /* Gecko Browsers */
 }
 
-/* Definine local mixins */
+/* Define local mixins */
 .activ-grotesk-regular {
   font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
   font-weight: 400;
@@ -141,7 +140,6 @@ body {
   font-family: Helvetica Neue, Helvetica, Arial, sans-serif;
   color: #333;
   height: 100%;
-  //overflow-y: hidden;
   &.metadata {
     background-color: @white;
     /*
@@ -399,7 +397,6 @@ a.share {
     vertical-align: middle;
     transition: all 1s ease-in-out;
     &:hover {
-      //color: @white;
     }
     i {
       font-size: 16px;
@@ -538,7 +535,6 @@ a.share {
     border: 0;
     left: 0;
     position: absolute;
-    //left:calc(~"50% - 70px");
     @media (min-width: @screen-sm-min) {
       width: 140px;
     }
@@ -683,31 +679,6 @@ a.share {
     }
   }
 
-  //&.template {
-  //  background-color: @top-nav-color;
-  //  ::-webkit-scrollbar-track-piece {background-color: @top-nav-color;}
-  //}
-  //
-  //&.element {
-  //  background-color: @top-nav-color;
-  //  ::-webkit-scrollbar-track-piece {background-color: @top-nav-color;}
-  //}
-  //
-  //&.field {
-  //  background-color: @top-nav-color;
-  //  ::-webkit-scrollbar-track-piece {background-color: @top-nav-color;}
-  //}
-  //
-  //&.dashboard {
-  //  background-color: @top-nav-color;
-  //  ::-webkit-scrollbar-track-piece {background-color: @top-nav-color;}
-  //}
-  //
-  //&.metadata {
-  //  background-color: @top-nav-color;
-  //  ::-webkit-scrollbar-track-piece {background-color: @top-nav-color;}
-  //}
-
   .form-page {
     height: 36px;
     padding-top: 4px;
@@ -753,8 +724,7 @@ a.share {
 // in, and the label sitting in a notch on the top border. The editor renders in a shadow root, so
 // none of its styles reach this element, and the look is restated here from its computed values.
 // CEE 2.0.21 and earlier register the text faces as `CEE Roboto`, later releases as `CEDAR Roboto`,
-// so the stacks below name both. It sits 29px in from the column edges, where the editor places its
-// own fields.
+// so the stacks below name both.
 .instance-name-container {
   position: relative;
   // The editor below insets its fields by `clamp(12px, 3cqi, 32px)`, and nothing in either
@@ -858,7 +828,6 @@ a.share {
 
   i {
     font-size: 16px;
-    //visibility: none;
 
     .invisible {
       visibility: hidden;
@@ -1157,7 +1126,6 @@ a.share {
   color: @graytxt;
   padding: 0;
   position: relative;
-  //height: calc(~"100% - 55px");
   height: 100%;
 
   i.fa-globe {
@@ -1494,11 +1462,8 @@ a.share {
         cursor: pointer;
         vertical-align: middle;
         overflow: hidden;
-        //opacity:0.7;
 
         &:hover {
-          //opacity:0.7;
-          //box-shadow: 5px 5px 5px @med-gray;
           background-color: #f8f8f8;
 
         }
@@ -1932,93 +1897,29 @@ a.share {
   }
 
   .row-offcanvas-right .sidebar-offcanvas-right {
-    right: 0%; /* 6 columns */
+    right: 0%;
   }
 
   .row-offcanvas-left .sidebar-offcanvas-left {
   }
 
   .row-offcanvas-right.active-right {
-    right: 20%; /* 6 columns */
+    right: 20%;
   }
 
   .row-offcanvas-left.active-left {
-    left: 20%; /* 6 columns */
+    left: 20%;
   }
 
   .sidebar-offcanvas-left, .sidebar-offcanvas-right {
     position: fixed;
     top: 159px;
-    width: 20%; /* 6 columns */
+    width: 20%;
     padding: 0;
     background: @graybg;
     height: 100%;
     overflow: hidden;
   }
-
-  //.add-new {
-  //
-  //  position: fixed;
-  //  bottom: 10px;
-  //  right: 20px;
-  //
-  //  &:hover {
-  //  }
-  //
-  //  button:focus {
-  //    outline: 0;
-  //  }
-  //
-  //  .btn-info {
-  //    border-radius: 50%;
-  //    width: 40px;
-  //    height: 40px;
-  //    font-size: 18px;
-  //    margin: 5px 0;
-  //  }
-  //
-  //  .btn-info.btn-circle {
-  //    background: @brand-primary;
-  //    color: @white;
-  //    border: none;
-  //
-  //    &.compose {
-  //      background: @primary-accent;
-  //    }
-  //
-  //    &.template {
-  //      background: @button-template;
-  //    }
-  //
-  //    &.element {
-  //      background: @button-element;
-  //    }
-  //
-  //    &.field {
-  //      background: @button-field;
-  //    }
-  //
-  //    &.metadata, &.instance {
-  //      background: @button-metadata;
-  //    }
-  //
-  //    &.folder {
-  //      background: @button-folder;
-  //    }
-  //  }
-  //  .btn-info.btn-circle-outline {
-  //    box-shadow: none;
-  //    background: @white;
-  //    color: @brand-primary;
-  //    border: 1px solid @brand-primary;
-  //  }
-  //  .btn-info.btn-close {
-  //    box-shadow: none;
-  //    background: @graytxt;
-  //    color: @white;
-  //    border: none;
-  //  }
-  //}
 
 }
 
@@ -2430,15 +2331,6 @@ body.search-browse-modal {
 
   &.metadata, &.instance {
     background-color: @white;
-
-    //background:
-    //    url(../img/cedar-bg-smaller.jpg)    /* image */
-    //    center center / 200px 200px /* position / size */
-    //    repeat                /* repeat */
-    //    fixed                    /* attachment */
-    //    padding-box              /* origin */
-    //    content-box              /* clip */
-    //    @white;                     /* color */
   }
 
   .right-body {
@@ -2573,10 +2465,6 @@ body.search-browse-modal {
 
     .element-group {
       width: 100%;
-      //border: 1px solid @gray3;
-      //padding: 0px 14px 0px 16px;
-      //margin-bottom: 16px;
-      //background-color: #e8e8e8;
 
       &:not(.full) {
         padding-right: 65px;
@@ -4962,15 +4850,6 @@ p.instructions {
 
 /*
 ================================================
-=== Select controls
-================================================
-*/
-
-
-
-
-/*
-================================================
 === Preloader
 ================================================
 */
@@ -6389,7 +6268,6 @@ body .template-header .controlled-terms-modal {
   background: #f8f8f8;
   padding-bottom: 0;
   .form-control.ui-select-toggle {
-    //background: red;
   }
 }
 
@@ -6862,12 +6740,6 @@ table.apiKey {
           }
         }
       }
-      //.term-row {
-      //  cursor: pointer;
-      //  .tools {
-      //    visibility: visible !important;
-      //  }
-      //}
       .term-row:hover {
         cursor: pointer;
         .tools {
@@ -7471,7 +7343,6 @@ table.apiKey {
           color: @primary-text;
           font-weight: normal;
           padding: 2px 10px;
-          //background-color: @gray-lighter;
         }
 
         .nested-tabs .uib-tab.active a {
@@ -8612,8 +8483,6 @@ table.apiKey {
       padding: 0;
       margin: 0;
       font-size: 13px;
-      //border-top: 1px solid #ddd;
-      //border-bottom: 1px solid #ddd;
       .row {
         margin: 15px 0;
         .location {
@@ -8634,7 +8503,7 @@ table.apiKey {
   }
 }
 
-/* ---- Resource info panel: quick-win polish ---- */
+/* Resource info panel */
 #sidebar-right {
 
   /* Header: keep the icon pinned to the first line so it never jumps
@@ -9016,7 +8885,6 @@ table.apiKey {
   body {
     height: 100%;
     background-color: @lt-gray;
-    //overflow-y: hidden;
 
     #sidebar-left {
       .add-new {
@@ -9762,7 +9630,6 @@ table.message {
   text-transform: uppercase;
   font-size: 24px;
   color: #5795ba;
-  //border-top: 1px solid #5795ba;
   margin: 15px 0 15px 20px;
 }
 
@@ -9961,25 +9828,25 @@ div.resource-icon {
         &.field {
           background-color: @white;
           i {
-            color: @deselected-icon-color; //@field-color;
+            color: @deselected-icon-color;
           }
         }
         &.element {
           background-color: @white;
           i {
-            color: @deselected-icon-color; //@element-color;
+            color: @deselected-icon-color;
           }
         }
         &.template {
           background-color: @white;
           i {
-            color: @deselected-icon-color; //@template-color;
+            color: @deselected-icon-color;
           }
         }
         &.metadata, &.instance {
           background-color: @white;
           i {
-            color: @deselected-icon-color; //@template-color;
+            color: @deselected-icon-color;
           }
         }
         &.folder {

@@ -250,14 +250,12 @@ define([
       toasty.error({
         title  : $translate.instant('SERVER.ERROR.title'),
         msg    : $translate.instant(messageKey),
-        //timeout: false,
         onClick: function () {
           let message, exceptionMessage, stackTraceHtml, statusCode, statusText, url, method, errorKey, errorReasonKey, objects;
           statusCode = response.status;
           statusText = response.statusText;
           url = response.config.url;
           method = response.config.method;
-          //console.log(response);
           stackTraceHtml = "N/A";
           objects = 'N/A';
           exceptionMessage = 'N/A';

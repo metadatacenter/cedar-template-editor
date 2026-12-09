@@ -28,25 +28,18 @@ define([
     $rootScope.searchBrowseModalId = "search-browse-modal";
     $rootScope.finderModalId = "finder-modal";
 
-    // Set page title variable when this controller is active
     $rootScope.pageTitle = 'Element Designer';
-    // Setting default false flag for $scope.favorite
-    //$scope.favorite = false;
     // Empty $scope object used to store values that get converted to their json-ld counterparts on the $scope.element object
     $scope.volatile = {};
-    // Setting form preview setting to false by default
-    //$scope.form = {};
     $scope.viewType = 'popup';
 
     $scope.isElement = true;
 
-    // template details
+    // element details
     $scope.details;
     $scope.cannotEdit;
     $scope.lockReason = null;
 
-
-    // This function watches for changes in the _ui.title field and autogenerates the schema title and description fields
     $scope.$watch('cannotEdit', function () {
       UIUtilService.setLocked($scope.cannotEdit, $scope.lockReason);
     });
@@ -209,7 +202,6 @@ define([
       $scope.invalidFieldStates = {};
       $scope.invalidElementStates = {};
       $rootScope.$broadcast('saveForm');
-      //dms.updateKeys($scope.form);
     };
 
     var dontHaveCreatingFieldOrElement = function () {
@@ -361,18 +353,9 @@ define([
         $scope.setClean();
       };
 
-      // First check to make sure Element Name, Element Description are not blank
       $scope.elementErrorMessages = [];
       $scope.elementSuccessMessages = [];
 
-
-      // // If Element Name is blank, produce error message
-      // var title = dms.getTitle($scope.element);
-      // if (!title.length) {
-      //   $scope.elementErrorMessages.push($translate.instant("VALIDATION.elementNameEmpty"));
-      // }
-
-      // If there are no Element level error messages
       if ($scope.elementErrorMessages.length == 0) {
 
         // If maxItems is N, then remove maxItems
@@ -603,10 +586,6 @@ define([
       $rootScope.$broadcast('finderModalVisible');
     };
 
-    // $scope.hideFinder = function () {
-    //   jQuery("#finder-modal").modal('hide')
-    // };
-
     $scope.enableSaveButton = function () {
       $timeout(function () {
         $scope.saveButtonDisabled = false;
@@ -634,7 +613,7 @@ define([
     });
 
     //
-    // Collapsible panel with additional metadata for the template
+    // Collapsible panel with additional metadata for the element
     //
     $scope.additionalInfoPanelIsOpen = false;
     $scope.toggleAdditionalInfoPanel = function () {

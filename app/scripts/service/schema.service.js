@@ -8,16 +8,12 @@ define([
 
   schemaService.$inject = ['FieldTypeService','$translate','DataUtilService'];
 
-  //
-  // This service contains functions manipulate the template, element and field schema model.
-  //
+  // Functions to manipulate the template, element, and field schema model.
   function schemaService(FieldTypeService,$translate,DataUtilService) {
 
     var service = {
       serviceId: "schemaService"
     };
-
-   // Service functions...
 
     // Returns the field schema. If the field is defined as an array, this function will return field.items, because the schema is defined at that level.
     service.schemaOf = function (field) {
@@ -190,22 +186,18 @@ define([
       return allLabels;
     };
 
-    // does this field allow the hidden attribute?
     service.allowsHidden = function (node) {
       return (service.schemaOf(node)._ui.inputType === 'textfield');
     };
 
-    // does this field allow the hidden attribute?
     service.allowsDefault = function (node) {
       return (service.schemaOf(node)._ui.inputType === 'textfield');
     };
 
-    // is this field hidden?
     service.isHidden = function (node) {
       return service.schemaOf(node)._ui.hidden || false;
     };
 
-    // toggle the hidden field attribute
     service.setHidden = function (node, value) {
       service.schemaOf(node)._ui.hidden = value;
     };
@@ -505,17 +497,14 @@ define([
       service.schemaOf(node)._ui.inputType = value;
     };
 
-    // Function that generates a basic field definition
     service.isStaticField = function (node) {
       return node && FieldTypeService.isStaticField(service.getInputType(node));
     };
 
-    // is this a numeric field?
     service.isNumericField = function (node) {
       return service.getInputType(node) === 'numeric';
     };
 
-    // is this a date range?
     service.isDateRange = function (node) {
       return service.isDateField(node) && service.schemaOf(node)._ui.dateType === "date-range";
     };
@@ -569,28 +558,23 @@ define([
       return (inputType === 'checkbox') || (inputType === 'radio') || (inputType === 'list');
     };
 
-    // is this a multiple choice list?
     service.isMultipleChoice = function (node) {
       if (node && service.hasValueConstraints(node)) return service.getValueConstraints(node).multipleChoice;
     };
 
-    // is this a checkbox, or a multiple choice list field?
     service.isMultipleChoiceField = function (node) {
       return (service.getInputType(node) === 'checkbox') || (service.isMultipleChoice(node));
     };
 
-    // is this a radio, or a sigle-choice ?
     service.isSingleChoiceListField = function (node) {
       const inputType = service.getInputType(node);
       return (inputType === 'radio') || ((inputType === 'list') && !service.isMultipleChoice(node));
     };
 
-    // is this a youTube field?
     service.isYouTube = function (node) {
       return service.getInputType(node) === 'youtube';
     };
 
-    // is this richText?
     service.isRichText = function (node) {
       return service.getInputType(node) === 'richtext';
     };
@@ -600,52 +584,42 @@ define([
       return $sce.trustAsHtml(service.getContent(node));
     };
 
-    // is this an image?
     service.isImage = function (node) {
       return service.getInputType(node) === 'image';
     };
 
-    // is this a section break?
     service.isSectionBreak = function (node) {
       return service.getInputType(node) === 'section-break';
     };
 
-    // is this a page break?
     service.isPageBreak = function (node) {
       return service.getInputType(node) === 'page-break';
     };
 
-    // is this an orcid field?
     service.isOrcid = function (node) {
       return (service.getInputType(node) === 'ext-orcid');
     };
 
-    // is this a ror field?
     service.isRor = function (node) {
       return (service.getInputType(node) === 'ext-ror');
     };
 
-    // is this a pfas field?
     service.isPfas = function (node) {
       return (service.getInputType(node) === 'ext-pfas');
     };
 
-    // is this a pmid field?
     service.isPmid = function (node) {
       return (service.getInputType(node) === 'ext-pubmed');
     };
 
-    // is this a rrid field?
     service.isRrid = function (node) {
       return (service.getInputType(node) === 'ext-rrid');
     };
 
-    // get order array
     service.getOrder = function (node) {
       if (node) return service.schemaOf(node)._ui.order;
     };
 
-    // returns the properties of a template, element, or field schema
     service.propertiesOf = function (node) {
       if (node) return service.schemaOf(node).properties;
     };
