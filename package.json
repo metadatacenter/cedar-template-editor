@@ -1,6 +1,6 @@
 {
   "name": "cedar-template-editor",
-  "version": "3.0.3-SNAPSHOT",
+  "version": "3.0.4-SNAPSHOT",
   "publishConfig": {
     "registry": "https://nexus.bmir.stanford.edu/repository/npm-cedar/"
   },
@@ -52,8 +52,8 @@
     "sync-request": "2.2.0"
   },
   "dependencies": {
-    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261208.g3582026c98ba.t2311",
-    "cedar-embeddable-editor": "2.0.43",
-    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.35-dev.20261208.ga5e2a8b0ff07.t2311"
+    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261209.ge732bf6397bc.t1158",
+    "cedar-embeddable-editor": "2.0.44",
+    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.36-dev.20261209.g97ccbef6fb07.t1158"
   }
 }
