@@ -37,7 +37,7 @@ function makeService(pages) {
 
 function page(offset, count, total) {
   const messages = Array.from({length: count}, (_, i) => ({id: `m${offset + i}`}));
-  return {total, unread: 1, notnotified: 2, totalCount: total, currentOffset: offset,
+  return {total, unread: 1, notNotified: 2, totalCount: total, currentOffset: offset,
     request: {limit: 500, offset}, paging: {}, messages};
 }
 
@@ -64,7 +64,7 @@ test('every page is gathered, in order, before the callback sees the listing', (
   assert.equal(listing.messages[0].id, 'm0');
   assert.equal(listing.messages[1202].id, 'm1202');
   assert.equal(listing.total, 1203);
-  assert.equal(listing.notnotified, 2, 'the summary counts come from the first page');
+  assert.equal(listing.notNotified, 2, 'the summary counts come from the first page');
 });
 
 test('an empty listing is handed over', () => {
