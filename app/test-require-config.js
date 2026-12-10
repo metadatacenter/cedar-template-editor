@@ -10,7 +10,6 @@ if (window.__karma__) {
 
   Object.keys(window.__karma__.files).forEach(function (file) {
     if (TEST_REGEXP.test(file)) {
-      // Normalize paths to RequireJS module names.
       allTestFiles.push(file);
     }
   });
@@ -79,7 +78,6 @@ require.config({
   deps    : window.__karma__ ? allTestFiles : [],
   callback: window.__karma__ ? window.__karma__.start : null,
   baseUrl : window.__karma__ ? '/base' : '',
-  //urlArgs : "v=" + window.cedarCacheControl
 });
 
 // do not load the full app here.
@@ -91,7 +89,6 @@ require([
   angular.element().ready(function () {
 
     function continueWithAngularApp() {
-      //console.log("continueWithAngularApp");
       require([
         'angular',
         'app',
@@ -102,7 +99,6 @@ require([
     }
 
     function successInitUserHandler(authenticated) {
-      //console.log("User handler init success. Authenticated: " + authenticated);
       if (!authenticated) {
         window.bootstrapUserHandler.doLogin();
       } else {

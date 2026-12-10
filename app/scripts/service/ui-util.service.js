@@ -182,7 +182,7 @@ define([
       return (target.length == 0);
     };
 
-    // get the dom object for this node
+    // get the DOM input value for this node
     service.getDomValue = function (node, index, path, id) {
       var result;
       var locator = service.getLocator(node, index, path, id);
@@ -227,10 +227,8 @@ define([
 
             var target = angular.element('#' + id);
             if (target) {
-              // target.find('.element').toggle();
               target.find('.field-root').toggle();
               target.find('.element-root').toggle();
-              // target.find('.elementTotalContent').first().toggle();
               target.find(".visibilitySwitch").first().toggle();
             }
           }, 350
@@ -375,9 +373,7 @@ define([
       var errorMessages = jQuery.merge(ClientSideValidationService.checkFieldConditions(node),
           ClientSideValidationService.checkFieldCardinalityOptions(node));
 
-      // don't continue with errors
       if (errorMessages.length == 0) {
-        //dms.stripTmpIfPresent(node);
         dms.clearEditState(node);
 
         if (renameChildKey) {

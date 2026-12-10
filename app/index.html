@@ -94,7 +94,6 @@
                 </li>
               </ul>
             </div>
-            <!-- Version moved to Settings > About CEDAR; no longer shown in the top bar. -->
           </div>
 
         </div>
@@ -179,10 +178,8 @@
       script.async = true;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.cedarGA4TrackingId;
       document.head.appendChild(script);
-      // Original gtag code:
       window.dataLayer = window.dataLayer || [];
       function gtag() { dataLayer.push(arguments); }
-      // When the script is loaded, configure gtag
       script.onload = function() {
         gtag('js', new Date());
         gtag('config', window.cedarGA4TrackingId);

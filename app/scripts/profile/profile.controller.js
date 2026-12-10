@@ -12,7 +12,6 @@ define([
 
     $rootScope.pageTitle = 'Profile';
 
-    // Inject constants
     $scope.CONST = CONST;
 
     var pageId = CONST.pageId.PROFILE;

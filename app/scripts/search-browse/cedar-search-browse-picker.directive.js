@@ -511,11 +511,7 @@ define([
               vm.setPermissions();
 
               $timeout(function () {
-                //if (infoShowing()) {
                 vm.getResourceReport(resource);
-                // } else {
-                //   vm.getResourceDetails(resource);
-                // }
 
                 if (typeof vm.selectResourceCallback === 'function') {
                   vm.selectResourceCallback(resource);
@@ -537,8 +533,6 @@ define([
                 }
               }
             }
-
-            //vm.setResourceInfoVisibility(true);
           };
 
           vm.isResourceSelected = function (resource) {
@@ -843,17 +837,6 @@ define([
                     function (response) {
                       vm.descriptionPending = false;
                       UIMessageService.showBackendError('SERVER.FOLDER.update.error', response);
-
-                      // UIMessageService.acknowledgedExecution(
-                      //     function () {
-                      //       $timeout(function () {
-                      //         $rootScope.goToHome();
-                      //       });
-                      //     },
-                      //     'GENERIC.Warning',
-                      //     $translate.instant(error.data.message),
-                      //     'GENERIC.Ok');
-
                     }
                 );
               }
@@ -910,7 +893,7 @@ define([
             }
           };
 
-          // callback to load more resources for the current folder
+          // callback to load more search, shared, or category results
           vm.searchMore = function () {
             if (activeResourceTypes().length > 0) {
 
@@ -1085,7 +1068,6 @@ define([
               getFolderContentsById(currentFolderId, vm.hash);
               getCurrentFolderSummary(currentFolderId);
             } else {
-              //goToFolder(CedarUser.getHomeFolderId());
               goToHomeFolder(vm.hash);
             }
             if (vm.showFavorites) {
@@ -1576,7 +1558,6 @@ define([
             } else if (isFolder(resource)) {
               url = FrontendUrlService.openFolder(resource['@id']);
             }
-            //console.log("OpenView:" + url);
             $window.open(url, '_blank');
           }
 
@@ -1727,9 +1708,6 @@ define([
                 case CONST.resourceType.LINK:
                   $location.path(scope.href);
                   break;
-                  //case CONST.resourceType.FOLDER:
-                  //  vm.showEditFolder(r);
-                  //  break;
               }
             }
           }
@@ -1867,8 +1845,6 @@ define([
                   vm.currentFolder = response;
                 },
                 function (error) {
-                  //UIMessageService.showBackendError('SERVER.FOLDER.load.error', error);
-
                   UIMessageService.acknowledgedExecution(
                       function () {
                         $timeout(function () {
@@ -2271,11 +2247,7 @@ define([
                   vm.cancelDescriptionEditing();
                   setSelected(resource);
                   vm.setPermissions();
-                  //if (infoShowing()) {
                   vm.getResourceReport(resource);
-                  // } else {
-                  //   vm.getResourceDetails(resource);
-                  // }
 
                   if (typeof vm.selectResourceCallback === 'function') {
                     vm.selectResourceCallback(resource);

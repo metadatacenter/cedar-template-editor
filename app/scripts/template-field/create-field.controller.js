@@ -82,14 +82,12 @@ define([
       return $scope.canEdit();
     };
 
-    // This function watches for changes in the _ui.title field and autogenerates the schema title and description fields
     $scope.$watch('cannotEdit', function () {
       UIUtilService.setLocked($scope.cannotEdit, $scope.lockReason);
     });
 
     $scope.setClean = function () {
       $rootScope.$broadcast('form:clean');
-      //UIUtilService.setDirty(false);
     };
 
     var getDetails = function (id) {
@@ -109,21 +107,17 @@ define([
       $scope.invalidFieldStates = {};
       $scope.invalidElementStates = {};
       $rootScope.$broadcast('saveForm');
-      //dms.updateKeys($scope.form);
     };
 
     var dontHaveCreatingFieldOrElement = function () {
       return $rootScope.isEmpty($scope.invalidFieldStates) && $rootScope.isEmpty($scope.invalidElementStates);
     };
 
-    // *** proxied functions
-    // Return true if element.properties object only contains default values
     $scope.isPropertiesEmpty = function () {
-      //return DataUtilService.isPropertiesEmpty($scope.field);
       return false;
     };
 
-    // Add newly configured field to the element object
+    // Create a standalone field of the chosen type
     $scope.addField = function (fieldType) {
 
       var title = schemaService.getTitle($scope.field);
@@ -228,7 +222,6 @@ define([
           function () {
             $timeout(function () {
               $scope.doReset();
-              // StagingService.resetPage();
             });
           },
           'GENERIC.AreYouSure',
@@ -313,7 +306,6 @@ define([
         if ($routeParams.id == undefined) {
           dms.stripTmps($scope.field);
           dms.stripClearedConstraints($scope.field);
-          //dms.updateKeys($scope.field);
 
           AuthorizedBackendService.doCall(
               TemplateFieldService.saveTemplateField(QueryParamUtilsService.getFolderId(), $scope.field),
@@ -437,7 +429,6 @@ define([
       if (copiedForm) {
         dms.stripTmps(copiedForm);
         dms.stripClearedConstraints(copiedForm);
-        //dms.updateKeys(copiedForm);
       }
       return copiedForm;
     };

@@ -34,8 +34,6 @@ define([
           vm.tree = null;
           vm.artifactDetails = null;
 
-
-          // on modal close, scroll to the top the cheap way
           function hideModal() {
             vm.modalVisible = false;
           }

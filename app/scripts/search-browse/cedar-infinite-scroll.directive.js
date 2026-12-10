@@ -36,8 +36,6 @@ define([
           resize();
         });
 
-        //scope.width = $window.innerWidth;
-
         angular.element($window).bind('resize', function () {
           visibleHeight = element.height();
           resize();

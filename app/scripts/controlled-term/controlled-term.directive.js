@@ -13,10 +13,7 @@ define([
   function controlledTermDirective($timeout) {
 
     var directive = {
-      bindToController: {
-        // field: '=',
-        // options: '='
-      },
+      bindToController: {},
       controller: 'controlledTermDirectiveController',
       controllerAs: 'ctdc',
       restrict: 'A',

@@ -5,8 +5,6 @@ define([
   angular.module('cedar.templateEditor.service.ceeConfigService', [])
       .service('CeeConfigService', CeeConfigService);
 
-  // CeeConfigService.$inject = ['$rootScope'];
-
   function CeeConfigService($rootScope) {
 
     let ceeConfig = config;

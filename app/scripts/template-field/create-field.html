@@ -122,9 +122,6 @@
             <div ng-if="fieldSuccessMessages.length" class="alert alert-success" role="alert">
               <p ng-repeat="message in fieldSuccessMessages"><i class="fa fa-check"></i>{{message}}</p>
             </div>
-            <!--<div class="favorite {{favorite}}" ng-click="toggleFavorite()">-->
-            <!--<i class="cedar-svg-flag"></i><span>Favorite</span>-->
-            <!--</div>-->
             <!-- A locked artifact cannot be saved, so say so next to the save button rather than
                  leaving the lock icon in the top bar as the only sign. -->
             <div ng-if="cannotEdit" class="alert alert-warning locked-notice" role="alert">
@@ -164,16 +161,6 @@
         </div>
       </div>
 
-
-      <!-- field finder -->
-      <!--<section>-->
-      <!--<cedar-finder id="finder-modal" cedar-modal-show modal-visible="finderModalVisible" class="modal fade"-->
-      <!--tabindex="-1" role="dialog" aria-labelledby="finderModalHeader"-->
-      <!--data-keyboard="true" data-backdrop="static" select-resource-callback="selectElementFromPicker"-->
-      <!--pick-resource-callback="pickFieldFromPicker" >-->
-      <!--</cedar-finder>-->
-      <!--</section>-->
-
       <section>
         <cedar-terms-modal id="terms-modal" cedar-modal-show modal-visible="termsModalVisible" class="modal fade"
             tabindex="-1" role="dialog" aria-labelledby="termsModalHeader"
@@ -205,25 +192,6 @@
                                pick-resource-callback="pickElementFromPicker">
         </cedar-inclusion-modal>
       </section>
-
-
-      <!--&lt;!&ndash; field modal &ndash;&gt;-->
-      <!--<div class="modal fade controlled-terms-modal" id="control-options-field-field" data-backdrop="static">-->
-        <!--<div class="modal-dialog">-->
-          <!--<div class="modal-content" style="overflow:auto">-->
-            <!--<div class="modal-header">-->
-              <!--<button type="button" class="close controlled-terms-modal-field-close" data-dismiss="modal"-->
-                  <!--aria-label="Close"><span aria-hidden="true"><img-->
-                  <!--src="/img/close_modal.png" width="22"/></span></button>-->
-            <!--</div>-->
-            <!--<div class="modal-body">-->
-              <!--<div controlled-term field="field"-->
-                  <!--options='{"filterSelection":"field", "modalId":"control-options-field-field"}'></div>-->
-            <!--</div>-->
-          <!--</div>-->
-        <!--</div>-->
-      <!--</div>-->
-
 
     </div>
   </div>

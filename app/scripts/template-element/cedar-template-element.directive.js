@@ -228,7 +228,6 @@ define([
 
       scope.switchExpandedState = function () {
         dms.setExpanded(scope.element, !dms.isExpanded(scope.element));
-        //UIUtilService.toggleElement(scope.getDomId(scope.element));
       };
 
       // remove the element from the form
@@ -256,7 +255,7 @@ define([
         return UIUtilService.canDeselect(element);
       };
 
-      // when element is deseleted, look at errors and parse if none
+      // when element is deselected, look at errors and parse if none
       scope.$on('deselect', function (event, element, errorMessages) {
         if (element == scope.element) {
           scope.errorMessages = errorMessages;
@@ -274,11 +273,6 @@ define([
       };
 
       scope.$on('saveForm', function (event) {
-        // if (scope.isFirstLevel()) {
-        //   var schema = dms.schemaOf($rootScope.jsonToSave);
-        //   dms.relabel(schema, scope.key, scope.labels[scope.key]);
-        // }
-
         if (scope.isEditState() && !scope.canDeselect(scope.element)) {
 
           scope.$emit("invalidElementState",
@@ -339,20 +333,11 @@ define([
         return UIUtilService.getModalId(scope.getId(), type);
       };
 
-      // show the controlled terms modal
       scope.showModal = function (type, searchScope) {
-          // $rootScope.finalTitle = scope.getTitle();
-          // scope.modalType = type;
           var options = {"filterSelection":type, "searchScope": searchScope,"modalId":"controlled-term-modal", "model": scope.element, "id":scope.getId(), "q": scope.getTitle(),'source': null,'termType': null, 'term': null, "advanced": false,"capabilities": ["readResource","updateResource"]};
           UIUtilService.showModal(options);
       };
 
-      // $scope.showModal = function (type, searchScope) {
-      //   var options = {"filterSelection":type, "searchScope": searchScope, "modalId":"controlled-term-modal", "model": $scope.element, "id":scope.getId(),  "q": scope.getTitle(),'source': null,'termType': null, 'term': null, "advanced": false, "capabilities": ["readResource","updateResource"]};
-      //   UIUtilService.showModal(options);
-      // };
-
-      // show the controlled terms modal
       scope.hideModal = function () {
         UIUtilService.hideModal();
       };
@@ -373,26 +358,18 @@ define([
       });
 
 
-      // get the propertyLabel for this node from its parent
       scope.getPropertyLabel = function () {
         return dms.getPropertyLabels(scope.parentElement)[scope.key];
       };
 
-      // get the propertyId for this node from its parent
       scope.getPropertyId = function () {
         return dms.getPropertyId(scope.parentElement, scope.element);
       };
 
-      // get the propertyId for this node from its parent
       scope.hasPropertyId = function () {
         return dms.getPropertyId(scope.parentElement, scope.element).length > 0;
       };
 
-      // scope.hasProperty = function () {
-      //   return (scope.parentElement && scope.element && dms.getProperty(scope.parentElement, scope.element));
-      // };
-
-      // delete propertyId and propertyLabel for this node
       scope.deleteProperty = function () {
         dms.deletePropertyId(scope.parentElement, scope.element);
         dms.updateProperty('', '', '', scope.getId(), scope.parentElement);

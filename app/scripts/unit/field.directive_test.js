@@ -370,7 +370,7 @@ define(['app', 'angular'], function (app) {
     // Create a field given the field type (e.g. checkbox) and add it to the template element
     function addFieldToTemplateElement(fieldType) {
       var $createTemplateElementControllerScope = $rootScope.$new(true) // create a new, isolated scope
-      // Initialize the CreateTemplateController
+      // Initialize the CreateElementController
       $controller('CreateElementController', {
         $rootScope: $rootScope,
         $scope    : $createTemplateElementControllerScope
@@ -383,7 +383,7 @@ define(['app', 'angular'], function (app) {
       var callback = function () {
       }; // mock the callback function
 
-      // Create field and add it to the template
+      // Create field and add it to the element
       $fieldDirectiveScope.field = StagingService.addFieldToElement(createdTemplateElement, fieldType, domId,
           callback);
       fieldId = DataManipulationService.getUiId($fieldDirectiveScope.field);

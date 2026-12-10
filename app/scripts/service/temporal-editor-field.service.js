@@ -43,7 +43,6 @@ define([
     ];
 
 
-    // Sets the dateTime type based on the item stored at the model
     service.setDateTimeTypeFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._valueConstraints) {
@@ -67,7 +66,6 @@ define([
       }
     };
 
-    // Sets the date precision format based on the item stored at the model
     service.setDatePrecisionFormatFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._ui) {
@@ -91,7 +89,6 @@ define([
       }
     };
 
-    // Sets the time precision format based on the item stored at the model
     service.setTimePrecisionFormatFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._ui) {
@@ -115,7 +112,6 @@ define([
       }
     };
 
-    // Sets the timezone enable based on the item stored at the model
     service.setTimeEnableTimezoneFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._ui) {
@@ -139,7 +135,6 @@ define([
       }
     };
 
-    // Sets the ampm enable based on the item stored at the model
     service.setTimeEnableAmPmFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._ui) {
@@ -163,7 +158,6 @@ define([
       }
     };
 
-    // Sets the dateTime type based on the item selected at the UI
     service.setDateTimeTypeFromUI = function (item, $scope) {
       let schema = dms.schemaOf($scope.field);
       schema._valueConstraints.temporalType = item.id;
@@ -175,13 +169,11 @@ define([
       }
     };
 
-    // Sets the date precision format based on the item selected at the UI
     service.setDatePrecisionFormatFromUI = function (item, $scope) {
       service.cleanupExtraSchemaKeys(item, $scope);
       dms.schemaOf($scope.field)._ui.temporalGranularity = item.id;
     };
 
-    // Sets the time precision format based on the item selected at the UI
     service.setTimePrecisionFormatFromUI = function (item, $scope) {
       service.cleanupExtraSchemaKeys(item, $scope);
       dms.schemaOf($scope.field)._ui.temporalGranularity = item.id;
@@ -196,12 +188,10 @@ define([
       delete schema._ui.temporalGranularity;
     };
 
-    // Sets the time enable microseconds based on the item selected at the UI
     service.setTimeEnableTimezoneFromUI = function (item, $scope) {
       dms.schemaOf($scope.field)._ui.timezoneEnabled = item.id;
     };
 
-    // Sets the time enable microseconds based on the item selected at the UI
     service.setTimeEnableAmPmFromUI = function (item, $scope) {
       dms.schemaOf($scope.field)._ui.inputTimeFormat = item.id;
     };

@@ -13,8 +13,6 @@ define([
    */
   function cardinalitySelector($translate, CONST) {
 
-
-    // make the timeout 500;  0 doesn't work for template and element titles
     return {
       restrict   : 'E',
       scope      : {

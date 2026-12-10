@@ -267,7 +267,6 @@ define([
             if (vm.resourcePermissions) {
               vm.shares = [];
 
-              //vm.resourcePermissions.shares = [];
               for (var i = 0; i < vm.resourcePermissions.groupPermissions.length; i++) {
                 var share = {};
                 share.role = vm.resourcePermissions.groupPermissions[i].role;
@@ -540,7 +539,6 @@ define([
             }
           }
 
-          // when selected user changes, reset selected permission
           function addUserToGroup(user, group, domId) {
 
             for (var i = 0; i < group.users.length; i++) {
@@ -696,7 +694,6 @@ define([
             vm.editingDescription = false;
             if (description.length > 0) {
               vm.model[section].group['schema:description'] = description;
-              //vm.typeaheadGroup.description = description;
               updateGroup(vm.model[section].group);
             }
           }
@@ -852,7 +849,7 @@ define([
             }
           });
 
-          // get the resource details which includes the share settinh
+          // get the resource details which include the share settings
           function getResourceDetails(resource) {
             var opening = shareOpening;
             if (!resource && vm.hasSelection()) {

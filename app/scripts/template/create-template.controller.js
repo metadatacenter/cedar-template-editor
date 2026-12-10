@@ -70,7 +70,6 @@ define([
           return $scope.lockReason;
         };
 
-        // This function watches for changes in the _ui.title field and autogenerates the schema title and description fields
         $scope.$watch('cannotEdit', function () {
           UIUtilService.setLocked($scope.cannotEdit, $scope.lockReason);
         });
@@ -132,10 +131,6 @@ define([
                     return resourceService.validateResource(
                         copiedForm, CONST.resourceType.TEMPLATE,
                         function (response) {
-                          //TODO turn this off for now
-                          //if (response.validates == "true") {
-
-
                           HeaderService.dataContainer.currentObjectScope = $scope.form;
                           $rootScope.keyOfRootElement = $scope.form["@id"];
                           $rootScope.rootElement = $scope.form;
@@ -147,21 +142,10 @@ define([
                           UIUtilService.setVisibleMetadata(0);
 
                           DataManipulationService.createDomIds($scope.form);
-                          //$scope.getType();
                           $rootScope.$broadcast('form:clean');
-                          //$rootScope.$broadcast(CONST.eventId.form.VALIDATION, {state: true});
                           ValidationService.checkValidation();
                           savedDefinition = angular.copy($scope.form);
                           getReport($scope.form["@id"]);
-                          // } else {
-                          //   // TODO validate before loading template-controller
-                          //   $rootScope.goToHome();
-                          //   UIMessageService.showWarning(
-                          //       'GENERIC.Warning',
-                          //       'VALIDATION.templateLoad',
-                          //       'GENERIC.Ok'
-                          //   );
-                          // }
                         },
                         function (error) {
                           UIMessageService.showBackendError('SERVER.FOLDER.load.error', error);
@@ -200,8 +184,6 @@ define([
           $scope.invalidFieldStates = {};
           $scope.invalidElementStates = {};
           $scope.$broadcast('saveForm');
-
-          //DataManipulationService.updateKeys($scope.form);
         };
 
         var dontHaveCreatingFieldOrElement = function () {
@@ -212,7 +194,7 @@ define([
           return DataUtilService.isPropertiesEmpty($scope.form);
         };
 
-        // Add newly configured field to the element object
+        // Add newly configured field to the template
         $scope.addField = function (fieldType) {
           populateCreatingFieldOrElement();
           if (dontHaveCreatingFieldOrElement()) {
@@ -309,8 +291,6 @@ define([
             }
           });
           $scope.form._ui.order = [];
-          // Broadcast the reset event which will trigger the emptying of formFields formFieldsOrder
-          // $rootScope.$broadcast('form:reset');
           UIUtilService.setDirty(false);
         };
 
@@ -453,29 +433,6 @@ define([
                       } else {
                         $scope.updateTemplateWithInstancesModalVisible = true;
                         $rootScope.$broadcast('updateTemplateWithInstancesModalVisible', [true, response, id, copiedForm, $scope.form.$$cedarEtag]);
-                        // UIMessageService.confirmedExecution(
-                        //     function () {
-                        //       AuthorizedBackendService.doCall(
-                        //           TemplateService.publishCreateDraftTemplate(id, copiedForm),
-                        //           function (response) {
-                        //             var newTemplateId = response.data['@id'];
-                        //             var newVersion = response.data['pav:version'];
-                        //             var newTitle = response.data['schema:name'];
-                        //             var folderId = QueryParamUtilsService.getFolderId();
-                        //             $location.path(FrontendUrlService.getTemplateEdit(newTemplateId, folderId));
-                        //             UIMessageService.flashSuccess('DELTAFINDER.DestructiveDetected.create.success', {"title": newTitle, "version": newVersion},
-                        //                 'GENERIC.Created');
-                        //           },
-                        //           function (err) {
-                        //             UIMessageService.showBackendError('SERVER.TEMPLATE.update.error', err);
-                        //             owner.enableSaveButton();
-                        //           }
-                        //       );
-                        //     },
-                        //     'DELTAFINDER.DestructiveDetected.title',
-                        //     'DELTAFINDER.DestructiveDetected.text',
-                        //     'GENERIC.YesSaveIt'
-                        // );
                         owner.enableSaveButton();
                       }
                     },
@@ -604,11 +561,6 @@ define([
           $scope.hideSearchBrowsePicker();
         };
 
-        // $scope.pickElementFromPicker = function (resource) {
-        //   $scope.addElementToTemplate(resource);
-        //   $scope.hideSearchBrowsePicker();
-        // };
-
         $scope.pickElementFromPicker = function (resource) {
 
           if (resource.resourceType == 'element') {
@@ -673,18 +625,16 @@ define([
           UIUtilService.showModal(options);
         };
 
-        //TODO this event resets modal state and closes modal
         $scope.$on("field:controlledTermAdded", function (event, args) {
           if (schemaService.getId($scope.form) == args[1]) {
             UIUtilService.hideModal();
             UIUtilService.setDirty(true);
-            // $scope.setAddedFieldMap();
           }
 
         });
 
         //
-        // Collapsible panel with additional metadata for the element
+        // Collapsible panel with additional metadata for the template
         //
         $scope.additionalInfoPanelIsOpen = false;
         $scope.toggleAdditionalInfoPanel = function () {

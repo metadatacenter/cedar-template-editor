@@ -62,7 +62,6 @@
   <div class="form-group form-group-actions clearfix">
     <!-- Start over -->
     <div class="btn-start-over-group clearfix">
-      <!--<button type="button" class="btn btn-start-over" ng-click="tsc.reset(false, false)"><span class="fa fa-refresh primary-color"></span> Start Over</button>-->
       <button type="button" class="btn btn-start-over" ng-click="tsc.reset(false, false, false, false, true)"><span
           class="primary-color"></span> Start Over
       </button>
@@ -279,7 +278,6 @@
         <table class="table table-hover results-table search-results-table"
             ng-if="tsc.isSearchingClasses() || tsc.isSearchingValueSets()">
           <tbody>
-          <!-- ctdc.addProperty(ctdc.selectedClass.id, ctdc.selectedClass.prefLabel, ctdc.selectedClass.definition); ctdc.startOver()-->
           <!-- Note that the comparison (result.resultId == tsc.selectedResultId) ensures that multiple classes with the same id are not highlighted at the same time and (result.details.id == tsc.selectedClass.id) deselects the row if the user clicks on another class in the ontology tree -->
           <tr ng-repeat="result in tsc.searchResults" ng-click="tsc.selectResult(result, result.resultId)"
               ng-dblclick="tsc.selectResult(result, result.resultId, true)"
@@ -581,10 +579,8 @@
           ng-click="pcc.saveAsFieldItem(pcc.provisionalClass)"
           ng-disabled="!pcc.isValid()">Create Term
       </button>
-      <!--<div class="input-indicator-icons">-->
       <i class="cedar-svg-help-circle help-icon"
           uib-tooltip="The term will be created in the CEDARPC (CEDAR Provisional Classes) BioPortal ontology and added to your template"></i>
-      <!--</div>-->
     </div>
   </div>
 </div>
@@ -601,7 +597,7 @@
         ng-click="tsc.switchToCreateValue()">
       <span>Create Term</span>
     </div>
-    <!-- Create Term (Tab Header) -->
+    <!-- Create Value Set (Tab Header) -->
     <div class="element-toggle-add-values" ng-class="{active: tsc.isCreatingValueSet}"
         ng-click="tsc.switchToCreateValueSet()">
       <span>Create Value Set</span>
@@ -624,31 +620,11 @@
             uib-tooltip="The term will be created in the (CEDAR Provisional Classes) BioPortal ontology and added to your template"></i>
       </div>
     </div>
-    <!-- The following block (value set creation) is temporarily disabled (see https://github.com/metadatacenter/cedar-project/issues/1103) -->
+    <!-- Value set creation is temporarily disabled (see https://github.com/metadatacenter/cedar-project/issues/1103) -->
     <div style="text-align: center" ng-if="tsc.isCreatingValueSet" class="clear form-group add-ontology-class">
       <br/>
       <p>Value Set creation is temporarily disabled. If you need to create a value set, please contact us at <a href="mailto:user-support@metadatacenter.org">user-support@metadatacenter.org</a>.</p>
     </div>
-    <!-- Create Value Set (Tab Content) -->
-<!--    <div ng-if="tsc.isCreatingValueSet" class="clear form-group add-ontology-class"-->
-<!--        ng-controller="provisionalClassController as pcc">-->
-<!--      <ng-include src="'scripts/controlled-term/create-value-set.html'"></ng-include>-->
-<!--      <div class="clear btn-create-term">-->
-<!--        <button type="button"-->
-<!--            class="std-button btn"-->
-<!--            ng-click="pcc.saveAsValueSetConstraint(pcc.provisionalClass, pcc.provisionalValueSetValues)"-->
-<!--            ng-disabled="!pcc.isValid() || pcc.provisionalValueSetValues.length == 0 || pcc.showCreateVsLoader">Create-->
-<!--          Value Set-->
-<!--        </button>-->
-<!--        <i class="cedar-svg-help-circle help-icon"-->
-<!--            uib-tooltip="The value set will be created in the (CEDAR Value Sets) BioPortal ontology and added to your template"></i>-->
-<!--      </div>-->
-<!--      &lt;!&ndash;Create value set loader&ndash;&gt;-->
-<!--      <div ng-if="pcc.showCreateVsLoader">-->
-<!--        <div class="loader2"></div>-->
-<!--      </div>-->
-<!--      <br/>-->
-<!--    </div>-->
   </div>
 </div>
 

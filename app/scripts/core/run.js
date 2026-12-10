@@ -38,22 +38,17 @@ define([
     $rootScope.schemaOf = DataManipulationService.schemaOf;
 
 
-    // Simple function to check if an object is empty
     $rootScope.isEmpty = function (obj) {
       return !obj || Object.keys(obj).length === 0;
     };
 
-
     CedarUser.init();
-    // Make it available for everybody through rootScope
     $rootScope.cedarUser = CedarUser;
 
-    // Inject user data:
-    // read from Keycloak
-    // read in Non-Angular way from user.... REST endpoint
+    // Inject user data read from Keycloak and the user REST endpoint
     UserService.injectUserHandler($window.bootstrapUserHandler);
 
-    // Init the services that have dependencies on configuration
+    // Initialize configuration-dependent services
     DataTemplateService.init();
     FieldTypeService.init();
     UrlService.init();
@@ -63,8 +58,6 @@ define([
     UISettingsService.init();
     MessagingService.init();
 
-    // Make objects available through rootScope
-    //$rootScope.cts = ControlledTermService;
     $rootScope.editorOptions = RichTextConfigService.getConfig("default");
 
     // Monitoring dashboard link in the user menu. The menu markup lives outside any controller
@@ -80,10 +73,6 @@ define([
         return url;
       }
     };
-
-    //$rootScope.$on('$locationChangeStart', function (event) {
-    //  $rootScope.setHeader();
-    //});
 
     $rootScope.setHeader = function () {
 

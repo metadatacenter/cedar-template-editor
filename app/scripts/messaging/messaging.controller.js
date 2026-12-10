@@ -12,7 +12,6 @@ define([
 
     $rootScope.pageTitle = 'Messaging';
 
-    // Inject constants
     $scope.CONST = CONST;
 
     var pageId = CONST.pageId.MESSAGING;
@@ -28,8 +27,6 @@ define([
       var m = 0;
       var s = 0;
 
-      //console.log('toLocalDate' , utcDate, y, m, d, h, m, s);
-
       var date = new Date(y, m, d, h, m, s);
       var dateStr = date.toDateString();
 
@@ -38,7 +35,6 @@ define([
     };
 
     $scope.goToDashboardOrBack = function () {
-      //vm.searchTerm = null;
       UIUtilService.activeLocator = null;
       UIUtilService.activeZeroLocator = null;
       var path = $location.path();
@@ -54,9 +50,6 @@ define([
         if (folderId) {
           queryParams['folderId'] = folderId;
         }
-        /*if (params.search) {
-         queryParams['search'] = params.search;
-         }*/
       }
       var url = $rootScope.util.buildUrl(baseUrl, queryParams);
       if (hash) {

@@ -15,7 +15,6 @@ define([
     };
 
     service.init = function () {
-      // Code to initialize service
     };
 
     service.getShortText = function getShortText(text, maxLength, finalString, emptyString) {

@@ -1,4 +1,3 @@
-// Include gulp & gulp plugins
 var gulp = require('gulp'),
     jshint = require('gulp-jshint'),
     less = require('gulp-less'),
@@ -22,16 +21,12 @@ var gulp = require('gulp'),
 var execFileSync = require('child_process').execFileSync;
 var readFileSync = require('fs').readFileSync;
 
-/**
- * Create error handling exception.
- */
 var onError = function (err) {
   process.stdout.write('\x07');
   console.log(err.red);
-  this.emit('end'); //added so that gulp will end the task on error, and won't hang.
+  this.emit('end'); // End the gulp stream on error so watch tasks do not hang.
 };
 
-// Lint task
 gulp.task('lint', function (done) {
   return gulp.src('app/scripts/*.js')
       .pipe(jshint())
@@ -40,7 +35,6 @@ gulp.task('lint', function (done) {
   done();
 });
 
-// Compile LESS files
 gulp.task('less', function (done) {
   return gulp.src(['app/less/style-creator.less'])
       .pipe(plumber({
@@ -99,7 +93,6 @@ gulp.task('html', function (done) {
   done();
 });
 
-// Task to replace service URLs
 gulp.task('replace-url', function (done) {
   gulp.src(['app/config/src/url-service.conf.json'])
       .pipe(replace('resourceServerUrl', 'https://resource.' + cedarRestHost))
@@ -135,7 +128,6 @@ function bundledCeeVersion() {
   }
 }
 
-// Task to set up version numbers in included js file
 gulp.task('replace-version', function (done) {
   gulp.src(['app/config/src/version.js'])
       .pipe(replace('cedarVersionValue', cedarVersion))
@@ -149,7 +141,6 @@ gulp.task('replace-version', function (done) {
   done();
 });
 
-// Watch files for changes
 gulp.task('watch', function (done) {
   gulp.watch('app/scripts/*.js', gulp.series('lint'));
   gulp.watch('app/less/*.less', gulp.series('less'));
@@ -222,7 +213,6 @@ function resolveSourceCommit() {
   }
 }
 
-// Get environment variables
 let envConfig = {
   'CEDAR_GA4_TRACKING_ID'     : null,
   'CEDAR_FRONTEND_BEHAVIOR'   : null,
@@ -262,7 +252,6 @@ console.log(
     "-------------------------------------------- ************* --------------------------------------------".red);
 console.log();
 
-// Prepare task list
 var taskNameList = [];
 if (cedarFrontendBehavior === 'develop') {
   taskNameList.push('server-development');
@@ -274,7 +263,6 @@ if (cedarFrontendBehavior === 'develop') {
 }
 
 taskNameList.push('lint', 'less', 'copy:resources', 'copy:cee', 'copy:tokens', 'copy:model', 'replace-url', 'replace-version');
-// Launch tasks
 gulp.task('default', gulp.series(taskNameList, function (done) {
   done();
 }));
