@@ -8,6 +8,7 @@
           <form id="finder-search-form">
             <div class="form-group  floating-label-wrapper">
               <input autocomplete="off" ng-keyup="$event.keyCode == 13 && finder.search(finder.searchTerm)"
+                     spellcheck="false" autocorrect="off" autocapitalize="off" writingsuggestions="false"
                      type="search"
                      class="form-control search-input"
                      id="finder-search-input" placeholder="Search" aria-label="Search" ng-model="finder.searchTerm"/>
