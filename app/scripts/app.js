@@ -72,6 +72,21 @@ define([
     'cedar.templateEditor.profile',
 
   ])
+      // The legacy pickers render their own search inputs inside the directive.
+      .directive('cedarSearchInputs', function () {
+        return {
+          restrict: 'A',
+          link: function (scope, element) {
+            angular.forEach(element[0].querySelectorAll('input.ui-select-search, input.input'), function (input) {
+              input.setAttribute('autocomplete', 'off');
+              input.setAttribute('autocorrect', 'off');
+              input.setAttribute('autocapitalize', 'off');
+              input.setAttribute('spellcheck', 'false');
+              input.setAttribute('writingsuggestions', 'false');
+            });
+          }
+        };
+      })
       .config(['flowFactoryProvider', function (flowFactoryProvider) {
         flowFactoryProvider.defaults = {
           target: 'https://httpbin.org/post',

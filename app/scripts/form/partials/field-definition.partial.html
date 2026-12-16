@@ -48,6 +48,7 @@
     <!-- If the field contains alternate question texts, we use ui-select to display them -->
     <div ng-if="schemaService.hasAlternateLabels(field)">
       <ui-select
+          cedar-search-inputs
           class="form-control"
           ng-model="$root.schemaOf(field)['skos:prefLabel']">
         <ui-select-match

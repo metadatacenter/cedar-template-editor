@@ -70,6 +70,7 @@
     <div class="field-search">
       <div class="input-group field-search-input-group">
         <input id="field-search-input"
+            spellcheck="false" autocorrect="off" autocapitalize="off" writingsuggestions="false"
             type="text"
             class="form-control field-search-form-control"
             placeholder="Search in BioPortal"
@@ -121,6 +122,7 @@
           <b>Narrow your search to specific ontologies</b>
           <div class="field-ontologies">
             <tags-input class="custom-tags-input" ng-model="tsc.selectedOntologies" display-property="id"
+                cedar-search-inputs
                 placeholder="Add ontologies" replace-spaces-with-dashes="false"
                 add-from-autocomplete-only="true"
                 on-tag-added="tsc.search()"
