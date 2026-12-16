@@ -316,6 +316,14 @@ define([
     service.cardinalizeField = function (field) {
       var hasVersion = service.hasVersion(field);
       if (typeof(field.minItems) != 'undefined' && !field.items) {
+        // A binding, its snapshot and field-local metadata belong to the same definition.
+        // The legacy key list below would leave the reference on the array wrapper.
+        if (field.hasOwnProperty('_valueConstraintRef')) {
+          var maximum = field.maxItems;
+          wrapFieldAsArray(field, field.minItems);
+          if (typeof maximum !== 'undefined') field.maxItems = maximum;
+          return true;
+        }
 
         field.items = {
           '$schema'             : field.$schema,
@@ -385,6 +393,7 @@ define([
       var hasVersion = service.hasVersion(field);
 
       if (typeof field.minItems == 'undefined' && field.items) {
+        if (field.items.hasOwnProperty('_valueConstraintRef')) return unwrapArrayField(field);
 
         field.$schema = field.items.$schema;
         field.type = 'object';

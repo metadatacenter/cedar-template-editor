@@ -593,6 +593,7 @@ define([
         };
 
         service.cardinalizeField = function (field) {
+          if (field.hasOwnProperty('_valueConstraintRef')) return schemaService.cardinalizeField(field);
           var hasVersion = service.hasVersion(field);
           if (typeof (field.minItems) != 'undefined' && !field.items) {
 
@@ -657,6 +658,9 @@ define([
         };
 
         service.uncardinalizeField = function (field) {
+          if (field.items && field.items.hasOwnProperty('_valueConstraintRef')) {
+            return schemaService.uncardinalizeField(field);
+          }
           var hasVersion = service.hasVersion(field);
 
           if (typeof field.minItems == 'undefined' && field.items) {
@@ -851,7 +855,9 @@ define([
         var clearableConstraints = ['minValue', 'maxValue', 'decimalPlace', 'minLength', 'maxLength',
                                     'regex', 'unitOfMeasure'];
 
-        // strip cleared constraints from node and children
+        // Validation, JSON saves and YAML exports all prepare constraints here. A newly
+        // inserted bound field upgrades its enclosing schemas, including repeated elements.
+        // Removing the last one returns those containers to the ordinary inline model.
         service.stripClearedConstraints = function (node) {
 
           service.stripClearedConstraintsIfPresent(node);
@@ -860,11 +866,19 @@ define([
             node = node.items;
           }
 
+          var bound = node.hasOwnProperty('_valueConstraintRef');
           angular.forEach(node.properties, function (value, key) {
             if (!DataUtilService.isSpecialKey(key)) {
-              service.stripClearedConstraints(value);
+              if (service.stripClearedConstraints(value)) bound = true;
             }
           });
+          var version = node['schema:schemaVersion'];
+          if ((version === '1.6.0' || version === '1.7.0') &&
+              (node['@type'] === 'https://schema.metadatacenter.org/core/Template' ||
+                  node['@type'] === 'https://schema.metadatacenter.org/core/TemplateElement')) {
+            node['schema:schemaVersion'] = bound ? '1.7.0' : '1.6.0';
+          }
+          return bound;
         };
 
         // remove the cleared constraints from one node
@@ -876,7 +890,9 @@ define([
           }
 
           var constraints = schema._valueConstraints;
-          if (constraints) {
+          // A snapshot belongs to its pinned definition. Leave even an invalid snapshot
+          // intact for validation instead of silently changing which rules it declares.
+          if (constraints && !schema.hasOwnProperty('_valueConstraintRef')) {
             clearableConstraints.forEach(function (key) {
               if (service.isClearedConstraint(constraints, key)) {
                 delete constraints[key];
