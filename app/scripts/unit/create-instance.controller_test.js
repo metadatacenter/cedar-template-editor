@@ -341,6 +341,23 @@ define([
       expect(edit.service.updateTemplateInstance.calls.count()).toBe(2);
     });
 
+    it('never replaces a stored record with an empty CEE refusal', function () {
+      var edit = editSetup();
+      edit.cee.currentMetadata = {};
+      edit.vm.save();
+      expect(edit.service.updateTemplateInstance).not.toHaveBeenCalled();
+    });
+
+    it('keeps No, Yes and a cleared Boolean on an unrelated save', function () {
+      var edit = editSetup();
+      edit.cee.currentMetadata.Frozen = [false, true, null].map(function (value) {
+        return {'@type': 'xsd:boolean', '@value': value};
+      });
+      edit.vm.save();
+      expect(edit.service.updateTemplateInstance).toHaveBeenCalledWith(
+          'instance-1', jasmine.objectContaining({Frozen: edit.cee.currentMetadata.Frozen}));
+    });
+
     it('preserves the loaded ETag when CEE returns a serialized copy for update', function () {
       var edit = editSetup();
 

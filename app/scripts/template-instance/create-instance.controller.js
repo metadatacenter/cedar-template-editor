@@ -378,7 +378,10 @@ define([
     }
 
     vm.save = function () {
-      if (vm.saveButtonDisabled || !vm.canEdit || !cee || !cee.currentMetadata) {
+      if (vm.saveButtonDisabled || !vm.canEdit || !cee) return;
+      // CEE returns an empty object after refusing an unsupported template or instance.
+      var current = cee.currentMetadata;
+      if (!current || Object.keys(current).length === 0) {
         return;
       }
       updateValidationReport(cee.dataQualityReport);
@@ -386,7 +389,7 @@ define([
         return;
       }
       vm.saveButtonDisabled = true;
-      var metadata = angular.copy(cee.currentMetadata);
+      var metadata = angular.copy(current);
       // Whether this page has stored the metadata yet, rather than whether the editor's copy
       // carries an identifier: after a first save it still does not, and the artifact that copy
       // belongs to is held here.
