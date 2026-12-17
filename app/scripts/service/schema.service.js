@@ -313,12 +313,18 @@ define([
       }
     };
 
+    // Preserve the entire definition, including field-local annotations and identifiers.
+    service.preserveFieldOnResize = function (field) {
+      return field.hasOwnProperty('_valueConstraintRef') ||
+          !!(field._ui && (field._ui.inputType === 'boolean' || field._ui.inputType === 'duration'));
+    };
+
     service.cardinalizeField = function (field) {
       var hasVersion = service.hasVersion(field);
       if (typeof(field.minItems) != 'undefined' && !field.items) {
         // A binding, its snapshot and field-local metadata belong to the same definition.
         // The legacy key list below would leave the reference on the array wrapper.
-        if (field.hasOwnProperty('_valueConstraintRef')) {
+        if (service.preserveFieldOnResize(field)) {
           var maximum = field.maxItems;
           wrapFieldAsArray(field, field.minItems);
           if (typeof maximum !== 'undefined') field.maxItems = maximum;
@@ -393,7 +399,7 @@ define([
       var hasVersion = service.hasVersion(field);
 
       if (typeof field.minItems == 'undefined' && field.items) {
-        if (field.items.hasOwnProperty('_valueConstraintRef')) return unwrapArrayField(field);
+        if (service.preserveFieldOnResize(field.items)) return unwrapArrayField(field);
 
         field.$schema = field.items.$schema;
         field.type = 'object';
@@ -682,7 +688,11 @@ define([
 
 
     service.hasDefaultValueConstraint = function (field) {
-      return service.getValueConstraints(field) && service.getValueConstraints(field).defaultValue;
+      var constraints = service.getValueConstraints(field);
+      if (constraints && service.schemaOf(field)._ui && service.getInputType(field) === 'boolean') {
+        return typeof constraints.defaultValue === 'boolean';
+      }
+      return constraints && constraints.defaultValue;
     };
 
     service.getDefaultValueConstraint = function (field) {

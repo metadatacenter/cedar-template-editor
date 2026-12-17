@@ -593,7 +593,7 @@ define([
         };
 
         service.cardinalizeField = function (field) {
-          if (field.hasOwnProperty('_valueConstraintRef')) return schemaService.cardinalizeField(field);
+          if (schemaService.preserveFieldOnResize(field)) return schemaService.cardinalizeField(field);
           var hasVersion = service.hasVersion(field);
           if (typeof (field.minItems) != 'undefined' && !field.items) {
 
@@ -658,7 +658,7 @@ define([
         };
 
         service.uncardinalizeField = function (field) {
-          if (field.items && field.items.hasOwnProperty('_valueConstraintRef')) {
+          if (field.items && schemaService.preserveFieldOnResize(field.items)) {
             return schemaService.uncardinalizeField(field);
           }
           var hasVersion = service.hasVersion(field);
@@ -2275,12 +2275,7 @@ define([
         };
 
         service.hasUserDefinedDefaultValue = function (field) {
-          const schema = service.schemaOf(field);
-          if (schema._valueConstraints && schema._valueConstraints.defaultValue) {
-            return true;
-          } else {
-            return false;
-          }
+          return !!schemaService.hasDefaultValueConstraint(field);
         };
 
         service.getUserDefinedDefaultValue = function (field) {
