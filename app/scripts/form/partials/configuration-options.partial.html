@@ -42,7 +42,7 @@
             placeholder="{{'CREATOR.enterUnitOfMeasure' | translate}}"
             aria-label="{{'CREATOR.enterUnitOfMeasure' | translate}}"
             ng-model="$root.schemaOf(field)._valueConstraints.unitOfMeasure"
-            ng-disabled="isPublished()"
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')"
             with-floating-label>
       </div>
 
@@ -54,7 +54,7 @@
             close-on-select="true"
             ng-change="setNumberTypeFromUI($select.selected)"
             ng-model="selectedNumberType"
-            ng-disabled="isPublished()">
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')">
           <ui-select-match placeholder="{{'CREATOR.enterNumberType' | translate}}">{{selectedNumberType.label}}
           </ui-select-match>
           <ui-select-choices repeat="type in numberTypes">
@@ -70,7 +70,7 @@
             placeholder="{{'CREATOR.enterMinValue' | translate}}"
             aria-label="{{'CREATOR.enterMinValue' | translate}}"
             ng-model="$root.schemaOf(field)._valueConstraints.minValue"
-            ng-disabled="isPublished()"
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')"
             with-floating-label>
       </div>
 
@@ -81,7 +81,7 @@
             placeholder="{{'CREATOR.enterMaxValue' | translate}}"
             aria-label="{{'CREATOR.enterMaxValue' | translate}}"
             ng-model="$root.schemaOf(field)._valueConstraints.maxValue"
-            ng-disabled="isPublished()"
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')"
             with-floating-label>
       </div>
 
@@ -92,7 +92,7 @@
             placeholder="{{'CREATOR.enterDecimalPlace' | translate}}"
             aria-label="{{'CREATOR.enterDecimalPlace' | translate}}"
             ng-model="$root.schemaOf(field)._valueConstraints.decimalPlace"
-            ng-disabled="isPublished()"
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')"
             with-floating-label>
       </div>
     </div>
@@ -119,7 +119,7 @@
             placeholder="{{'CREATOR.enterMinLength' | translate}}"
             aria-label="{{'CREATOR.enterMinLength' | translate}}"
             ng-model="$root.schemaOf(field)._valueConstraints.minLength"
-            ng-disabled="isPublished()"
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')"
             with-floating-label>
       </div>
 
@@ -130,7 +130,7 @@
             placeholder="{{'CREATOR.enterMaxLength' | translate}}"
             aria-label="{{'CREATOR.enterMaxLength' | translate}}"
             ng-model="$root.schemaOf(field)._valueConstraints.maxLength"
-            ng-disabled="isPublished()"
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')"
             with-floating-label>
       </div>
 
@@ -141,7 +141,7 @@
                placeholder="{{'CREATOR.enterRegex' | translate}}"
                aria-label="{{'CREATOR.enterRegex' | translate}}"
                ng-model="$root.schemaOf(field)._valueConstraints.regex"
-               ng-disabled="isPublished()"
+               ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')"
                with-floating-label>
       </div>
     </div>
@@ -156,7 +156,7 @@
             close-on-select="true"
             ng-change="temporalEditorFieldService.setDateTimeTypeFromUI($select.selected, thisScope)"
             ng-model="selectedDateTimeType"
-            ng-disabled="isPublished()">
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')">
           <ui-select-match placeholder="{{'CREATOR.selectDateTimeType' | translate}}">{{selectedDateTimeType.label}}
           </ui-select-match>
           <ui-select-choices repeat="type in dateTimeTypes">
@@ -173,7 +173,7 @@
             close-on-select="true"
             ng-change="temporalEditorFieldService.setDatePrecisionFormatFromUI($select.selected, thisScope)"
             ng-model="selectedDatePrecisionFormat"
-            ng-disabled="isPublished()">
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')">
           <ui-select-match placeholder="{{'CREATOR.selectDatePrecisionFormat' | translate}}">{{selectedDatePrecisionFormat.label}}
           </ui-select-match>
           <ui-select-choices repeat="type in temporalEditorFieldService.datePrecisionFormats">
@@ -190,7 +190,7 @@
             close-on-select="true"
             ng-change="temporalEditorFieldService.setTimePrecisionFormatFromUI($select.selected, thisScope)"
             ng-model="selectedTimePrecisionFormat"
-            ng-disabled="isPublished()">
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')">
           <ui-select-match placeholder="{{'CREATOR.selectTimePrecisionFormat' | translate}}">{{selectedTimePrecisionFormat.label}}
           </ui-select-match>
           <ui-select-choices repeat="type in temporalEditorFieldService.timePrecisionFormats">
@@ -207,7 +207,7 @@
             close-on-select="true"
             ng-change="temporalEditorFieldService.setTimeEnableTimezoneFromUI($select.selected, thisScope)"
             ng-model="selectedTimeEnableTimezone"
-            ng-disabled="isPublished()">
+            ng-disabled="isPublished() || $root.schemaOf(field).hasOwnProperty('_valueConstraintRef')">
           <ui-select-match placeholder="{{'CREATOR.selectTimeEnableTimezone' | translate}}">{{selectedTimeEnableTimezone.label}}
           </ui-select-match>
           <ui-select-choices repeat="option in temporalEditorFieldService.timeEnableTimezoneOptions">

@@ -49,7 +49,9 @@ define([
         let typeId = schema._valueConstraints.temporalType;
         if (!typeId) {
           typeId = "xsd:dateTime";
-          schema._valueConstraints.temporalType = typeId;
+          if (!schema.hasOwnProperty('_valueConstraintRef')) {
+            schema._valueConstraints.temporalType = typeId;
+          }
         }
         const getDateTimeLabel = function (id) {
           for (let i = 0; i < $scope.dateTimeTypes.length; i++) {
@@ -69,10 +71,14 @@ define([
     service.setDatePrecisionFormatFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._ui) {
-        let typeId = schema._ui.temporalGranularity;
+        let bound = schema.hasOwnProperty('_valueConstraintRef');
+        let vcGranularity = schema._valueConstraints && schema._valueConstraints.temporalGranularity;
+        let typeId = vcGranularity || schema._ui.temporalGranularity;
         if (!typeId) {
           typeId = defaultDatePrecision;
-          schema._ui.temporalGranularity = typeId;
+          if (!bound && !vcGranularity) {
+            schema._ui.temporalGranularity = typeId;
+          }
         }
         const getDatePrecisionFormatLabel = function (id) {
           for (let i = 0; i < service.datePrecisionFormats.length; i++) {
@@ -92,10 +98,14 @@ define([
     service.setTimePrecisionFormatFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._ui) {
-        let typeId = schema._ui.temporalGranularity;
+        let bound = schema.hasOwnProperty('_valueConstraintRef');
+        let vcGranularity = schema._valueConstraints && schema._valueConstraints.temporalGranularity;
+        let typeId = vcGranularity || schema._ui.temporalGranularity;
         if (!typeId) {
           typeId = defaultTimePrecision;
-          schema._ui.temporalGranularity = typeId;
+          if (!bound && !vcGranularity) {
+            schema._ui.temporalGranularity = typeId;
+          }
         }
         const getTimePrecisionFormatLabel = function (id) {
           for (let i = 0; i < service.timePrecisionFormats.length; i++) {
@@ -115,10 +125,14 @@ define([
     service.setTimeEnableTimezoneFromModel = function ($scope) {
       let schema = dms.schemaOf($scope.field);
       if (schema._ui) {
-        let typeId = schema._ui.timezoneEnabled;
+        let bound = schema.hasOwnProperty('_valueConstraintRef');
+        let vcTz = schema._valueConstraints && schema._valueConstraints.timezoneEnabled;
+        let typeId = typeof vcTz !== "undefined" ? vcTz : schema._ui.timezoneEnabled;
         if (typeof typeId === "undefined") {
           typeId = defaultTimeZoneEnabled;
-          schema._ui.timezoneEnabled = typeId;
+          if (!bound && typeof vcTz === "undefined") {
+            schema._ui.timezoneEnabled = typeId;
+          }
         }
         const getTimeEnableTimezoneLabel = function (id) {
           for (let i = 0; i < service.timeEnableTimezoneOptions.length; i++) {
@@ -160,6 +174,7 @@ define([
 
     service.setDateTimeTypeFromUI = function (item, $scope) {
       let schema = dms.schemaOf($scope.field);
+      if (schema.hasOwnProperty('_valueConstraintRef')) return;
       schema._valueConstraints.temporalType = item.id;
       service.cleanupExtraSchemaKeys(item, $scope);
       if (item.id == 'xsd:date') {
@@ -170,13 +185,17 @@ define([
     };
 
     service.setDatePrecisionFormatFromUI = function (item, $scope) {
+      let schema = dms.schemaOf($scope.field);
+      if (schema.hasOwnProperty('_valueConstraintRef')) return;
       service.cleanupExtraSchemaKeys(item, $scope);
-      dms.schemaOf($scope.field)._ui.temporalGranularity = item.id;
+      schema._ui.temporalGranularity = item.id;
     };
 
     service.setTimePrecisionFormatFromUI = function (item, $scope) {
+      let schema = dms.schemaOf($scope.field);
+      if (schema.hasOwnProperty('_valueConstraintRef')) return;
       service.cleanupExtraSchemaKeys(item, $scope);
-      dms.schemaOf($scope.field)._ui.temporalGranularity = item.id;
+      schema._ui.temporalGranularity = item.id;
     };
 
     service.cleanupExtraSchemaKeys = function (item, $scope) {
@@ -189,7 +208,9 @@ define([
     };
 
     service.setTimeEnableTimezoneFromUI = function (item, $scope) {
-      dms.schemaOf($scope.field)._ui.timezoneEnabled = item.id;
+      let schema = dms.schemaOf($scope.field);
+      if (schema.hasOwnProperty('_valueConstraintRef')) return;
+      schema._ui.timezoneEnabled = item.id;
     };
 
     service.setTimeEnableAmPmFromUI = function (item, $scope) {
