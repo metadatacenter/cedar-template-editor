@@ -2080,7 +2080,14 @@ define([
 
           var valueConstraints = service.schemaOf(node)._valueConstraints;
           for (var i = 0, len = valueConstraints.ontologies.length; i < len; i += 1) {
-            if (valueConstraints.ontologies[i]['uri'] === ontology['uri']) {
+            var existing = valueConstraints.ontologies[i];
+            var same = existing === ontology ||
+                (existing && ontology && existing.acronym && ontology.acronym &&
+                    (existing.sourceSystem || '') === (ontology.sourceSystem || '') &&
+                    existing.acronym === ontology.acronym) ||
+                (existing && ontology && existing.iri && ontology.iri && existing.iri === ontology.iri) ||
+                (existing && ontology && existing.uri && ontology.uri && existing.uri === ontology.uri);
+            if (same) {
               valueConstraints.ontologies.splice(i, 1);
               break;
             }

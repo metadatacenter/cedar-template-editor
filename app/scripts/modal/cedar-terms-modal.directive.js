@@ -163,20 +163,22 @@ define([
           };
 
           vm.getAcronym = function (sourceUri, id, type, found) {
+            if (!sourceUri) {
+              return '';
+            }
             // e.g. sourceURI,  https://cadsr.nci.nih.gov/metadata/CADSR-VS/VD2015675v15
-            let arr = sourceUri.split('/');
             if (sourceUri == 'template') {
-              arr = id.split('/');
-              return arr[arr.length - 2];
+              let arr = id ? id.split('/') : [];
+              return arr.length >= 2 ? arr[arr.length - 2] : '';
             }
-            else {
-              if ((type == 'OntologyClass' && arr[arr.length - 2] == 'ontologies') || (type == 'Value' && arr[arr.length - 2] == 'CADSR-VS')) {
-                return arr[arr.length - 1];
-              }
-              else {
-                return arr[arr.length - 2];
-              }
+            if (sourceUri.indexOf('/') < 0) {
+              return sourceUri.indexOf(':') >= 0 ? sourceUri.slice(sourceUri.lastIndexOf(':') + 1) : sourceUri;
             }
+            let arr = sourceUri.split('/');
+            if ((type == 'OntologyClass' && arr[arr.length - 2] == 'ontologies') || (type == 'Value' && arr[arr.length - 2] == 'CADSR-VS')) {
+              return arr[arr.length - 1];
+            }
+            return arr[arr.length - 2];
           };
 
           vm.applyActions = function (list, actions) {

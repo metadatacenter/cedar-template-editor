@@ -271,16 +271,18 @@ define([
 
       if (vcst.ontologies && vcst.ontologies.length > 0) {
         angular.forEach(vcst.ontologies, function (ontology) {
+          let ontologySourceKey = ontology.uri || ontology.iri ||
+              (ontology.sourceSystem ? ontology.sourceSystem + ':' + ontology.acronym : ontology.acronym);
           if (query == '*') {
-            service.removeAutocompleteResultsForSource(id, query, ontology.uri);
+            service.removeAutocompleteResultsForSource(id, query, ontologySourceKey);
           }
-          let page = service.getPage(id, query, 'OntologyClass', ontology.uri);
+          let page = service.getPage(id, query, 'OntologyClass', ontologySourceKey);
           if (!next || page) {
 
-            let size = service.getSize(id, query, 'OntologyClass', ontology.uri);
+            let size = service.getSize(id, query, 'OntologyClass', ontologySourceKey);
             var promise = controlledTermDataService.autocompleteOntology(query, ontology.acronym, page, size).then(
                 function (childResponse) {
-                  service.processAutocompleteClassResults(id, query, 'OntologyClass', ontology.uri, childResponse);
+                  service.processAutocompleteClassResults(id, query, 'OntologyClass', ontologySourceKey, childResponse);
                 });
             promises.push(promise);
           }
