@@ -312,39 +312,6 @@ define([
         });
       }
 
-      // only load the sorted move mods the first time, not on subsequent pages
-      if (vcst.actions && vcst.actions.length > 0 && !next) {
-
-        angular.forEach(vcst.actions, function (action) {
-          if (action.action == 'move') {
-
-            if (!service.hasTerm(id, query, action.sourceUri, action['@id'])) {
-              let classId = action['termUri'];
-
-              if (action.type == "Value") {
-                let vsCollection = action.source;
-
-                var promise =
-                    controlledTermDataService.getValueTermById(vsCollection, action.sourceUri, classId).then(
-                        function (childResponse) {
-                          service.processAutocompleteClassResults(id, query, 'Value', action.sourceUri,
-                              childResponse);
-                        });
-              }
-              if (action.type == "OntologyClass") {
-                let acronym = action.source;
-
-                var promise = controlledTermDataService.getClassById(acronym, classId).then(function (response) {
-                  service.processAutocompleteClassResults(id, query, 'OntologyClass', action.sourceUri, response);
-                });
-              }
-            }
-            promises.push(promise);
-          }
-
-        });
-      }
-
       return promises;
     };
 

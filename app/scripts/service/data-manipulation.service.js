@@ -2311,21 +2311,18 @@ define([
 
 
         service.applyActions = function (list, actions) {
-          // apply mods to a duplicate of the list
-
+          // Apply only delete actions; stored move actions are tolerated without reordering.
           var dup = list.slice();
 
           if (actions) {
             for (let i = 0; i < actions.length; i++) {
               let action = actions[i];
+              if (action.action !== 'delete') {
+                continue;
+              }
               let from = dup.findIndex(item => item['@id'] === action['termUri']);
               if (from !== -1) {
-                // delete it at from
-                let entry = dup.splice(from, 1);
-                if (action.to !== -1 && action.action === 'move') {
-                  // insert it at to
-                  dup.splice(action.to, 0, entry[0]);
-                }
+                dup.splice(from, 1);
               }
             }
           }

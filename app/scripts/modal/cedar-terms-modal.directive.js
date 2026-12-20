@@ -40,86 +40,8 @@ define([
           vm.id = null;
           vm.actions = [];
           vm.list = [];
-          vm.sortingLog = [];
-          vm.showPosition = false;
-          vm.changeTo = null;
           vm.isloading = false;
-          vm.showPosition = false;
           vm.term = '*';
-          vm.status = {isopen: false};
-
-          vm.sortableOptions = {
-            activate  : function () {
-            },
-            beforeStop: function (e, ui) {
-            },
-            change    : function (e, ui) {
-            },
-            create    : function (e, ui) {
-            },
-            deactivate: function (e, ui) {
-            },
-            out       : function (e, ui) {
-            },
-            over      : function (e, ui) {
-            },
-            receive   : function (e, ui) {
-            },
-            remove    : function (e, ui) {
-            },
-            sort      : function (e, ui) {
-            },
-            start     : function (e, ui) {
-            },
-            update    : function (e, ui) {
-              vm.termUri = ui.item[0].getAttribute('term-uri');
-            },
-            stop      : function (e, ui) {
-              var stopIndex = vm.list.findIndex(item => item['termUri'] === vm.termUri);
-              if (stopIndex != -1) {
-                vm.actions.push({
-                  to       : stopIndex,
-                  action   : 'move',
-                  termUri  : vm.list[stopIndex]['termUri'],
-                  type     : vm.list[stopIndex]['type'],
-                  sourceUri: vm.list[stopIndex]['sourceUri'],
-                  source   : vm.list[stopIndex]['source']
-                });
-              }
-            }
-          };
-
-          vm.log = function (action, list) {
-            let entry = action + ': ' + JSON.stringify(list || vm.list);
-            vm.sortingLog.push(entry);
-          };
-
-          vm.applyChange = function (changeTo, index) {
-            let entry = vm.list.splice(index, 1);
-            vm.list.splice(changeTo, 0, entry[0]);
-            if (changeTo != -1) {
-              vm.actions.push({
-                to       : changeTo,
-                action   : 'move',
-                termUri  : vm.list[changeTo]['termUri'],
-                type     : vm.list[changeTo]['type'],
-                sourceUri: vm.list[changeTo]['sourceUri'],
-                source   : vm.list[changeTo]['source']
-              });
-            }
-            vm.showPosition = false;
-            vm.changeTo = null;
-            vm.close(index);
-          };
-
-          vm.toggle = function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-          };
-
-          vm.close = function (index) {
-            vm.status['isopen' + index] = false;
-          };
 
           vm.encode = function (uri) {
             return encodeURI(uri).replace(/\W/gi, '')
@@ -183,21 +105,18 @@ define([
 
           vm.applyActions = function (list, actions) {
 
-            // apply mods to a duplicate of the list
-
+            // Apply only delete actions; stored move actions are tolerated without reordering.
             var dup = list.slice();
 
             if (actions) {
               for (let i = 0; i < actions.length; i++) {
                 let action = actions[i];
+                if (action.action !== 'delete') {
+                  continue;
+                }
                 let from = dup.findIndex(item => item['termUri'] === action['termUri']);
                 if (from != -1) {
-                  // delete it at from
-                  let entry = dup.splice(from, 1);
-                  if (action.to != -1 && action.action == 'move') {
-                    // insert it at to
-                    dup.splice(action.to, 0, entry[0]);
-                  }
+                  dup.splice(from, 1);
                 }
               }
             }
@@ -340,9 +259,6 @@ define([
               vm.id = null;
               vm.actions = [];
               vm.list = [];
-              vm.sortingLog = [];
-              vm.showPosition = false;
-              vm.changeTo = null;
               vm.isloading = false;
             }
           });
