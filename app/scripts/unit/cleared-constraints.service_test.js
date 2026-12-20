@@ -95,6 +95,36 @@ define([
           expect(scope.constraints.maxValue).toBe(10);
         }));
 
+    it('prepares binding versions along the edited path without rewriting the snapshot or siblings',
+        inject(function (DataManipulationService) {
+          var field = {
+            'schema:schemaVersion': '1.7.0',
+            _valueConstraintRef: {id: 'urn:constraint', version: '1.2.2'},
+            _valueConstraints: {minLength: 6, regex: '', defaultValue: 'SP-A12'}
+          };
+          var element = {
+            '@type': 'https://schema.metadatacenter.org/core/TemplateElement',
+            'schema:schemaVersion': '1.6.0',
+            properties: {Specimen: {type: 'array', items: angular.copy(field)}}
+          };
+          var sibling = {'schema:schemaVersion': '1.6.0', _valueConstraints: {minLength: null}};
+          var template = {
+            '@type': 'https://schema.metadatacenter.org/core/Template',
+            'schema:schemaVersion': '1.6.0',
+            properties: {Receipt: {type: 'array', items: element}, Name: sibling}
+          };
+          DataManipulationService.stripClearedConstraints(template);
+          expect(template['schema:schemaVersion']).toBe('1.7.0');
+          expect(element['schema:schemaVersion']).toBe('1.7.0');
+          expect(element.properties.Specimen.items).toEqual(field);
+          expect(sibling).toEqual({'schema:schemaVersion': '1.6.0', _valueConstraints: {}});
+
+          delete element.properties.Specimen;
+          DataManipulationService.stripClearedConstraints(template);
+          expect(template['schema:schemaVersion']).toBe('1.6.0');
+          expect(element['schema:schemaVersion']).toBe('1.6.0');
+        }));
+
     it('reaches a field nested in an element and a multi-instance field',
         inject(function (DataManipulationService) {
           var template = {

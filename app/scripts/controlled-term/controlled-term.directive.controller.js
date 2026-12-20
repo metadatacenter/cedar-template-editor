@@ -269,13 +269,32 @@ define([
       vm.startOver();
     }
 
+    function sameOntologyConstraint(a, b) {
+      if (a === b) {
+        return true;
+      }
+      if (!a || !b) {
+        return false;
+      }
+      if (a.acronym && b.acronym) {
+        return (a.sourceSystem || '') === (b.sourceSystem || '') && a.acronym === b.acronym;
+      }
+      if (a.iri && b.iri) {
+        return a.iri === b.iri;
+      }
+      if (a.uri && b.uri) {
+        return a.uri === b.uri;
+      }
+      return false;
+    }
+
     function addOntologyToValueConstraint() {
       var alreadyAdded, constraint, i, j;
       for (i = 0; i < vm.stagedOntologyValueConstraints.length; i++) {
         constraint = vm.stagedOntologyValueConstraints[i];
         alreadyAdded = false;
         for (j = 0; j < vm.valueConstraint.ontologies.length; j++) {
-          if (vm.valueConstraint.ontologies[j]['uri'] === constraint['uri']) {
+          if (sameOntologyConstraint(vm.valueConstraint.ontologies[j], constraint)) {
             alreadyAdded = true;
             break;
           }
@@ -359,7 +378,7 @@ define([
 
     function deleteFieldAddedOntology(ontology) {
       for (var i = 0, len = vm.valueConstraint.ontologies.length; i < len; i += 1) {
-        if (vm.valueConstraint.ontologies[i]['uri'] === ontology['uri']) {
+        if (sameOntologyConstraint(vm.valueConstraint.ontologies[i], ontology)) {
           vm.valueConstraint.ontologies.splice(i, 1);
           break;
         }
@@ -377,17 +396,22 @@ define([
 
     function stageOntologyValueConstraint() {
       vm.stagedOntologyValueConstraints = [];
+      var ontologyConstraint = {
+        'acronym': vm.currentOntology.info.id,
+        'name'   : vm.currentOntology.info.name
+      };
+      if (vm.currentOntology.info.iri) {
+        ontologyConstraint.iri = vm.currentOntology.info.iri;
+      }
+      if (vm.currentOntology.info.sourceSystem) {
+        ontologyConstraint.sourceSystem = vm.currentOntology.info.sourceSystem;
+      }
       var existed = false;
-      angular.forEach(vm.stagedOntologyValueConstraints, function (ontologyValueConstraint) {
-        existed = existed || ontologyValueConstraint.uri === vm.currentOntology.info["@id"];
+      angular.forEach(vm.stagedOntologyValueConstraints, function (existing) {
+        existed = existed || sameOntologyConstraint(existing, ontologyConstraint);
       });
 
       if (!existed) {
-        var ontologyConstraint = {
-          'acronym': vm.currentOntology.info.id,
-          'name'   : vm.currentOntology.info.name,
-          'uri'    : vm.currentOntology.info['@id']
-        };
         // Left out entirely when the count is unknown, rather than set to a value
         // the meta-schema would read as a quantity.
         var ontologyTermCount = DataManipulationService.termCountOrUnknown(

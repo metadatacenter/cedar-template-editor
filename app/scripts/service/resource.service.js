@@ -888,16 +888,41 @@ define([
           );
         }
 
+        function withPrincipalPageSize(url) {
+          return url + (url.indexOf('?') === -1 ? '?' : '&') + 'limit=500';
+        }
+
+        function resolvePrincipalPage(baseUrl, next) {
+          var fallbackOrigin = 'https://cedar.local';
+          try {
+            var base = new URL(baseUrl, fallbackOrigin);
+            var target = new URL(next, base);
+            if (target.origin !== base.origin) {
+              return null;
+            }
+            return {
+              key: target.href,
+              requestUrl: /^https?:\/\//i.test(baseUrl) ? target.href : target.pathname + target.search
+            };
+          } catch (e) {
+            return null;
+          }
+        }
+
         function getPrincipalPages(url, key, successCallback, errorCallback) {
+          var maxPages = 200;
           var rows = [];
           var visited = {};
+          var pageCount = 0;
           function read(next) {
-            if (visited[next]) {
+            var resolved = resolvePrincipalPage(url, next);
+            if (!resolved || visited[resolved.key] || pageCount >= maxPages) {
               errorCallback({data: {message: 'Invalid principal pagination'}});
               return;
             }
-            visited[next] = true;
-            authorizedBackendService.doCall(httpBuilderService.get(next), function (response) {
+            visited[resolved.key] = true;
+            pageCount++;
+            authorizedBackendService.doCall(httpBuilderService.get(resolved.requestUrl), function (response) {
               if (!response.data || !Array.isArray(response.data[key])) {
                 errorCallback({data: {message: 'Invalid principal page'}});
                 return;
@@ -916,11 +941,11 @@ define([
         }
 
         function getUsers(successCallback, errorCallback) {
-          getPrincipalPages(urlService.getUsers(), 'users', successCallback, errorCallback);
+          getPrincipalPages(withPrincipalPageSize(urlService.getUsers()), 'users', successCallback, errorCallback);
         }
 
         function getGroups(successCallback, errorCallback) {
-          getPrincipalPages(urlService.getGroups(), 'groups', successCallback, errorCallback);
+          getPrincipalPages(withPrincipalPageSize(urlService.getGroups()), 'groups', successCallback, errorCallback);
         }
 
         function getGroup(id, successCallback, errorCallback) {

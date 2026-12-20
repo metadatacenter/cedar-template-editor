@@ -11,6 +11,39 @@ define(['app', 'angular'], function (app) {
       schemaService = _schemaService_;
     }));
 
+    it('keeps a bound field intact across cardinality changes, saves and publication',
+        inject(function (DataManipulationService, TemplateFieldService, TemplateService) {
+          var receipt = {
+            type: 'object',
+            '@type': 'https://schema.metadatacenter.org/core/TemplateField',
+            'schema:schemaVersion': '1.7.0',
+            'schema:name': 'Specimen ID at receipt',
+            'schema:description': 'Transcribe the identifier seen by the receiving laboratory.',
+            _annotations: {note: {'@value': 'field-local'}},
+            _valueConstraintRef: {
+              id: 'https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000001',
+              version: '1.2.2'
+            },
+            _valueConstraints: {requiredValue: false, minLength: 6, maxLength: 16, regex: '^SP-[A-Z0-9]+$', defaultValue: 'SP-A12'}
+          };
+          [schemaService, DataManipulationService].forEach(function (editor) {
+            var field = angular.copy(receipt);
+            field.minItems = 0;
+            field.maxItems = 3;
+            editor.setMinMax(field);
+            expect(field).toEqual({type: 'array', minItems: 0, maxItems: 3, items: receipt});
+            var reopened = angular.copy(field);
+            delete reopened.minItems;
+            editor.setMinMax(reopened);
+            expect(reopened).toEqual(receipt);
+            expect(JSON.parse(TemplateFieldService.saveTemplateField('folder', reopened).data)).toEqual(receipt);
+            expect(JSON.parse(TemplateFieldService.updateTemplateField('field', reopened).data)).toEqual(receipt);
+            var template = {properties: {Specimen: field}};
+            var published = TemplateService.publishCreateDraftTemplate('template', template, null, 'etag');
+            expect(JSON.parse(published.data).template.properties.Specimen.items).toEqual(receipt);
+          });
+        }));
+
     var listField = function (required) {
       return {
         type: 'object',

@@ -593,6 +593,7 @@ define([
         };
 
         service.cardinalizeField = function (field) {
+          if (schemaService.preserveFieldOnResize(field)) return schemaService.cardinalizeField(field);
           var hasVersion = service.hasVersion(field);
           if (typeof (field.minItems) != 'undefined' && !field.items) {
 
@@ -657,6 +658,9 @@ define([
         };
 
         service.uncardinalizeField = function (field) {
+          if (field.items && schemaService.preserveFieldOnResize(field.items)) {
+            return schemaService.uncardinalizeField(field);
+          }
           var hasVersion = service.hasVersion(field);
 
           if (typeof field.minItems == 'undefined' && field.items) {
@@ -851,7 +855,9 @@ define([
         var clearableConstraints = ['minValue', 'maxValue', 'decimalPlace', 'minLength', 'maxLength',
                                     'regex', 'unitOfMeasure'];
 
-        // strip cleared constraints from node and children
+        // Validation, JSON saves and YAML exports all prepare constraints here. A newly
+        // inserted bound field upgrades its enclosing schemas, including repeated elements.
+        // Removing the last one returns those containers to the ordinary inline model.
         service.stripClearedConstraints = function (node) {
 
           service.stripClearedConstraintsIfPresent(node);
@@ -860,11 +866,19 @@ define([
             node = node.items;
           }
 
+          var bound = node.hasOwnProperty('_valueConstraintRef');
           angular.forEach(node.properties, function (value, key) {
             if (!DataUtilService.isSpecialKey(key)) {
-              service.stripClearedConstraints(value);
+              if (service.stripClearedConstraints(value)) bound = true;
             }
           });
+          var version = node['schema:schemaVersion'];
+          if ((version === '1.6.0' || version === '1.7.0') &&
+              (node['@type'] === 'https://schema.metadatacenter.org/core/Template' ||
+                  node['@type'] === 'https://schema.metadatacenter.org/core/TemplateElement')) {
+            node['schema:schemaVersion'] = bound ? '1.7.0' : '1.6.0';
+          }
+          return bound;
         };
 
         // remove the cleared constraints from one node
@@ -876,7 +890,9 @@ define([
           }
 
           var constraints = schema._valueConstraints;
-          if (constraints) {
+          // A snapshot belongs to its pinned definition. Leave even an invalid snapshot
+          // intact for validation instead of silently changing which rules it declares.
+          if (constraints && !schema.hasOwnProperty('_valueConstraintRef')) {
             clearableConstraints.forEach(function (key) {
               if (service.isClearedConstraint(constraints, key)) {
                 delete constraints[key];
@@ -2064,7 +2080,14 @@ define([
 
           var valueConstraints = service.schemaOf(node)._valueConstraints;
           for (var i = 0, len = valueConstraints.ontologies.length; i < len; i += 1) {
-            if (valueConstraints.ontologies[i]['uri'] === ontology['uri']) {
+            var existing = valueConstraints.ontologies[i];
+            var same = existing === ontology ||
+                (existing && ontology && existing.acronym && ontology.acronym &&
+                    (existing.sourceSystem || '') === (ontology.sourceSystem || '') &&
+                    existing.acronym === ontology.acronym) ||
+                (existing && ontology && existing.iri && ontology.iri && existing.iri === ontology.iri) ||
+                (existing && ontology && existing.uri && ontology.uri && existing.uri === ontology.uri);
+            if (same) {
               valueConstraints.ontologies.splice(i, 1);
               break;
             }
@@ -2259,12 +2282,7 @@ define([
         };
 
         service.hasUserDefinedDefaultValue = function (field) {
-          const schema = service.schemaOf(field);
-          if (schema._valueConstraints && schema._valueConstraints.defaultValue) {
-            return true;
-          } else {
-            return false;
-          }
+          return !!schemaService.hasDefaultValueConstraint(field);
         };
 
         service.getUserDefinedDefaultValue = function (field) {
@@ -2293,21 +2311,18 @@ define([
 
 
         service.applyActions = function (list, actions) {
-          // apply mods to a duplicate of the list
-
+          // Apply only delete actions; stored move actions are tolerated without reordering.
           var dup = list.slice();
 
           if (actions) {
             for (let i = 0; i < actions.length; i++) {
               let action = actions[i];
+              if (action.action !== 'delete') {
+                continue;
+              }
               let from = dup.findIndex(item => item['@id'] === action['termUri']);
               if (from !== -1) {
-                // delete it at from
-                let entry = dup.splice(from, 1);
-                if (action.to !== -1 && action.action === 'move') {
-                  // insert it at to
-                  dup.splice(action.to, 0, entry[0]);
-                }
+                dup.splice(from, 1);
               }
             }
           }

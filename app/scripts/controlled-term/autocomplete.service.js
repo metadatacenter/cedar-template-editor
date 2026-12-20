@@ -271,16 +271,18 @@ define([
 
       if (vcst.ontologies && vcst.ontologies.length > 0) {
         angular.forEach(vcst.ontologies, function (ontology) {
+          let ontologySourceKey = ontology.uri || ontology.iri ||
+              (ontology.sourceSystem ? ontology.sourceSystem + ':' + ontology.acronym : ontology.acronym);
           if (query == '*') {
-            service.removeAutocompleteResultsForSource(id, query, ontology.uri);
+            service.removeAutocompleteResultsForSource(id, query, ontologySourceKey);
           }
-          let page = service.getPage(id, query, 'OntologyClass', ontology.uri);
+          let page = service.getPage(id, query, 'OntologyClass', ontologySourceKey);
           if (!next || page) {
 
-            let size = service.getSize(id, query, 'OntologyClass', ontology.uri);
+            let size = service.getSize(id, query, 'OntologyClass', ontologySourceKey);
             var promise = controlledTermDataService.autocompleteOntology(query, ontology.acronym, page, size).then(
                 function (childResponse) {
-                  service.processAutocompleteClassResults(id, query, 'OntologyClass', ontology.uri, childResponse);
+                  service.processAutocompleteClassResults(id, query, 'OntologyClass', ontologySourceKey, childResponse);
                 });
             promises.push(promise);
           }
@@ -307,39 +309,6 @@ define([
 
             promises.push(promise);
           }
-        });
-      }
-
-      // only load the sorted move mods the first time, not on subsequent pages
-      if (vcst.actions && vcst.actions.length > 0 && !next) {
-
-        angular.forEach(vcst.actions, function (action) {
-          if (action.action == 'move') {
-
-            if (!service.hasTerm(id, query, action.sourceUri, action['@id'])) {
-              let classId = action['termUri'];
-
-              if (action.type == "Value") {
-                let vsCollection = action.source;
-
-                var promise =
-                    controlledTermDataService.getValueTermById(vsCollection, action.sourceUri, classId).then(
-                        function (childResponse) {
-                          service.processAutocompleteClassResults(id, query, 'Value', action.sourceUri,
-                              childResponse);
-                        });
-              }
-              if (action.type == "OntologyClass") {
-                let acronym = action.source;
-
-                var promise = controlledTermDataService.getClassById(acronym, classId).then(function (response) {
-                  service.processAutocompleteClassResults(id, query, 'OntologyClass', action.sourceUri, response);
-                });
-              }
-            }
-            promises.push(promise);
-          }
-
         });
       }
 
