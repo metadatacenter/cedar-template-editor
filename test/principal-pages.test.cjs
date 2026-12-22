@@ -130,3 +130,12 @@ test('Enter waits for the search of the text shown, until another key or leaving
   press(13, 'ab');
   assert.equal(search.isAwaited('ab'), false, 'the matches shown are chosen from instead');
 });
+test('Enter waits again for a text answered before another search failed', async () => {
+  const h = load({'/users?limit=50&q=a': {users: people('a')}, '/users?limit=50&q=ab': new Error('offline')});
+  const search = h.service.createUserSearch();
+  await search.find('a', everyone, 8);
+  await assert.rejects(search.find('ab', everyone, 8), /offline/);
+  assert.equal(search.hasAnswered('a'), false);
+  search.keyPressed({which: 13, target: {value: 'a'}});
+  assert.equal(search.isAwaited('a'), true);
+});
