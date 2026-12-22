@@ -4,13 +4,12 @@ define(['angular'], function (angular) {
   angular.module('cedar.templateEditor.groups.controller', [])
       .controller('GroupsController', GroupsController);
 
-  GroupsController.$inject = ['$rootScope', 'CedarUser', 'resourceService', 'UIMessageService', 'PreviousRouteService'];
+  GroupsController.$inject = ['$rootScope', 'CedarUser', 'resourceService', 'UIMessageService', 'PreviousRouteService', '$q'];
 
-  function GroupsController($rootScope, CedarUser, resourceService, UIMessageService, PreviousRouteService) {
+  function GroupsController($rootScope, CedarUser, resourceService, UIMessageService, PreviousRouteService, $q) {
     var vm = this;
 
     vm.groups = [];
-    vm.users = [];
     vm.activeTab = 'manage';
     vm.selectedGroup = null;
     vm.groupSearch = '';
@@ -33,7 +32,9 @@ define(['angular'], function (angular) {
     vm.updateGroupAdministrator = updateGroupAdministrator;
     vm.canAdministerSelectedGroup = canAdministerSelectedGroup;
     vm.isOnlyGroupAdministrator = isOnlyGroupAdministrator;
-    vm.availableMembers = availableMembers;
+    vm.findMembers = findMembers;
+    vm.mayChooseMember = mayChooseMember;
+    var userSearch = resourceService.createUserSearch();
 
     $rootScope.pageTitle = 'Groups';
     loadGroups();
@@ -85,16 +86,6 @@ define(['angular'], function (angular) {
     }
 
     function loadGroups() {
-      resourceService.getUsers(function (response) {
-        vm.users = response.users || [];
-        for (var i = 0; i < vm.users.length; i++) {
-          vm.users[i].name = getUserName(vm.users[i]);
-        }
-        sortByName(vm.users, getUserName);
-      }, function (error) {
-        UIMessageService.showBackendError('SERVER.USERS.load.error', error);
-      });
-
       resourceService.getGroups(function (response) {
         vm.groups = response.groups || [];
         for (var i = 0; i < vm.groups.length; i++) {
@@ -242,19 +233,39 @@ define(['angular'], function (angular) {
       }, 'GENERIC.AreYouSure', 'DASHBOARD.share.confirmDeleteGroup', 'GENERIC.Remove');
     }
 
-    function availableMembers() {
-      if (!vm.selectedGroup || !angular.isArray(vm.selectedGroup.users)) {
-        return vm.users;
-      }
-      return vm.users.filter(function (user) {
-        return !vm.selectedGroup.users.some(function (entry) {
-          return entry.user && entry.user['@id'] === user['@id'];
+    function isMember(user) {
+      return !!vm.selectedGroup && angular.isArray(vm.selectedGroup.users) &&
+          vm.selectedGroup.users.some(function (entry) {
+            return entry.user && entry.user['@id'] === user['@id'];
+          });
+    }
+
+    // The users the text finds by name, except the group's members.
+    function findMembers(text) {
+      var limit = 10;
+      var lowered = text.toLowerCase();
+      return userSearch.find(text, function (user) {
+        return !isMember(user) && getUserName(user).toLowerCase().indexOf(lowered) !== -1;
+      }, limit).then(function (users) {
+        users.forEach(function (user) {
+          user.name = getUserName(user);
         });
+        sortByName(users, getUserName);
+        return users.slice(0, limit);
+      }, function (error) {
+        UIMessageService.showBackendError('SERVER.USERS.load.error', error);
+        return $q.reject(error);
       });
     }
 
+    // Enter and Tab choose the active match. While a search is under way the matches shown are for
+    // the text before it, so neither key chooses one.
+    function mayChooseMember(event) {
+      return (event.which === 13 || event.which === 9) && userSearch.hasAnswered(event.target.value.trim());
+    }
+
     function addMember() {
-      if (!vm.newMember || !canAdministerSelectedGroup() || vm.detailsPending || vm.selectedGroup.$$membersPending) {
+      if (!vm.newMember || isMember(vm.newMember) || !canAdministerSelectedGroup() || vm.detailsPending || vm.selectedGroup.$$membersPending) {
         return;
       }
       vm.selectedGroup.users.push({

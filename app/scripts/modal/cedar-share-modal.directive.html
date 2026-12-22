@@ -39,7 +39,9 @@
                 placeholder="Search by name"
                 ng-model="share.model.users.node"
                 typeahead-editable="false"
-                uib-typeahead="node as node.name for node in share.availablePrincipals() | filter:{name:$viewValue} | limitTo:8"
+                uib-typeahead="node as node.name for node in share.findPrincipals($viewValue)"
+                typeahead-wait-ms="200"
+                typeahead-should-select="share.mayChoosePrincipal($event)"
                 typeahead-on-select="share.principalSelected($item)"
                 typeahead-select-on-exact="true">
           </div>
