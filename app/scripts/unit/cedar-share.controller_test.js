@@ -19,6 +19,7 @@ define([
     var getResourceReport;
     var getGroups;
     var findUsers;
+    var awaited;
     var showBackendError;
     var confirmedExecution;
     var flashSuccess;
@@ -78,7 +79,8 @@ define([
           canManageGrants: function () { return true; },
           getResourceReport: getResourceReport,
           createUserSearch: function () {
-            return {find: findUsers, cancel: jasmine.createSpy('cancel'), hasAnswered: function (text) { return text === 'gr'; }};
+            return {find: findUsers, cancel: jasmine.createSpy('cancel'), hasAnswered: function (text) { return text === 'gr'; },
+              isAwaited: function (text) { return text === awaited; }};
           },
           getGroups: getGroups,
           getResourceShare: getResourceShare,
@@ -159,6 +161,18 @@ define([
       expect(press(9, 'gr')).toBe(true);
       expect(press(13, 'gra')).toBe(false);
       expect(press(40, 'gr')).toBe(false);
+    });
+
+    it('chooses the best match when Enter was pressed before the search answered', function () {
+      controller.shares = [];
+      awaited = 'gra';
+      expect(offered('gra')).toEqual([]);
+      expect(controller.model.users.node).toBe(candidate);
+      controller.model.users.node = null;
+      awaited = 'nobody';
+      expect(offered('nobody')).toEqual([]);
+      expect(controller.model.users.node).toBeNull();
+      awaited = null;
     });
 
     it('removes a grant using its ID even when the caller has a separate object', function () {

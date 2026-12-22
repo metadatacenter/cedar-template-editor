@@ -68,7 +68,8 @@ define([
         },
         resourceService: {
           createUserSearch: function () {
-            return {find: findUsers, hasAnswered: function (text) { return text === 'gr'; }};
+            return {find: findUsers, hasAnswered: function (text) { return text === 'gr'; },
+              isAwaited: function (text) { return text === 'grace'; }};
           },
           getGroups: function (success) {
             success({groups: [{'schema:name': 'Everybody', specialGroup: true}]});
@@ -406,6 +407,11 @@ define([
     it('lets Enter choose a member only from the matches for the text shown', function () {
       expect(controller.mayChooseMember({which: 13, target: {value: 'gr'}})).toBe(true);
       expect(controller.mayChooseMember({which: 13, target: {value: 'gra'}})).toBe(false);
+    });
+
+    it('chooses the best match when Enter was pressed before the search answered', function () {
+      expect(membersFound('grace')).toEqual([]);
+      expect(controller.newMember).toBe(anotherUser);
     });
 
     it('adds only users who are not already members', function () {

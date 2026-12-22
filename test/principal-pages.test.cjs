@@ -109,3 +109,24 @@ test('a failed user search is rejected, and one abandoned by its page is not', a
   h.requests[1].answer();
   assert.equal(await settled(abandoned), 'pending');
 });
+test('Enter waits for the search of the text shown, until another key or leaving the input', async () => {
+  const h = load({'/users?limit=50&q=ab': {users: people('ab')}}, {}, true);
+  const search = h.service.createUserSearch();
+  const press = (which, value) => search.keyPressed({which, target: {value}});
+  assert.equal(search.isAwaited('ab'), false);
+  press(13, 'ab ');
+  assert.equal(search.isAwaited('ab'), true);
+  assert.equal(search.isAwaited('abc'), false);
+  press(27, 'ab');
+  assert.equal(search.isAwaited('ab'), false);
+  press(13, 'ab');
+  search.left();
+  assert.equal(search.isAwaited('ab'), false);
+  press(13, '');
+  assert.equal(search.isAwaited(''), false);
+  const found = search.find('ab', everyone, 8);
+  h.requests[0].answer();
+  await found;
+  press(13, 'ab');
+  assert.equal(search.isAwaited('ab'), false, 'the matches shown are chosen from instead');
+});

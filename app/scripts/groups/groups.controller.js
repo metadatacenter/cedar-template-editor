@@ -35,6 +35,7 @@ define(['angular'], function (angular) {
     vm.findMembers = findMembers;
     vm.mayChooseMember = mayChooseMember;
     var userSearch = resourceService.createUserSearch();
+    vm.userSearch = userSearch;
 
     $rootScope.pageTitle = 'Groups';
     loadGroups();
@@ -251,6 +252,10 @@ define(['angular'], function (angular) {
           user.name = getUserName(user);
         });
         sortByName(users, getUserName);
+        if (users.length && userSearch.isAwaited(text)) {
+          vm.newMember = users[0];
+          return [];
+        }
         return users.slice(0, limit);
       }, function (error) {
         UIMessageService.showBackendError('SERVER.USERS.load.error', error);
@@ -259,7 +264,8 @@ define(['angular'], function (angular) {
     }
 
     // Enter and Tab choose the active match. While a search is under way the matches shown are for
-    // the text before it, so neither key chooses one.
+    // the text before it, so neither key chooses one. Enter then chooses the best match once the
+    // search answers.
     function mayChooseMember(event) {
       return (event.which === 13 || event.which === 9) && userSearch.hasAnswered(event.target.value.trim());
     }

@@ -42,6 +42,8 @@
                 uib-typeahead="node as node.name for node in share.findPrincipals($viewValue)"
                 typeahead-wait-ms="200"
                 typeahead-should-select="share.mayChoosePrincipal($event)"
+                ng-keydown="share.userSearch.keyPressed($event)"
+                ng-blur="share.userSearch.left()"
                 typeahead-on-select="share.principalSelected($item)"
                 typeahead-select-on-exact="true">
           </div>

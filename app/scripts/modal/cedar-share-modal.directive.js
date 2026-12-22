@@ -74,6 +74,7 @@ define([
           vm.findPrincipals = findPrincipals;
           vm.mayChoosePrincipal = mayChoosePrincipal;
           var userSearch = resourceService.createUserSearch();
+          vm.userSearch = userSearch;
           vm.principalSelected = principalSelected;
           vm.addSelectedShare = addSelectedShare;
           vm.requestOwnershipTransfer = requestOwnershipTransfer;
@@ -461,6 +462,11 @@ define([
               // initNodes sorts users and groups into one list by name
               var nodes = users.concat((vm.resourceNodes || []).filter(offered));
               initNodes(nodes);
+              if (nodes.length && userSearch.isAwaited(text)) {
+                vm.model.users.node = nodes[0];
+                principalSelected(nodes[0]);
+                return [];
+              }
               return nodes.slice(0, limit);
             }, function (error) {
               if (opening === shareOpening && vm.modalVisible) {
@@ -471,7 +477,8 @@ define([
           }
 
           // Enter and Tab choose the active match. While a search is under way the matches shown are for
-          // the text before it, so neither key chooses one.
+          // the text before it, so neither key chooses one. Enter then chooses the best match once the
+          // search answers.
           function mayChoosePrincipal(event) {
             return (event.which === 13 || event.which === 9) && userSearch.hasAnswered(event.target.value.trim());
           }

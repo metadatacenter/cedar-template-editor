@@ -953,6 +953,7 @@ define([
         function createUserSearch() {
           var running = null;
           var answered = null;
+          var entered = null;
 
           function cancel() {
             if (running) {
@@ -994,6 +995,19 @@ define([
             // Whether the matches shown are those for this text.
             hasAnswered: function (text) {
               return answered === text;
+            },
+            // Enter pressed before the search has answered is remembered, and any other key or leaving
+            // the input forgets it.
+            keyPressed : function (event) {
+              var text = event.target.value.trim();
+              entered = event.which === 13 && text && answered !== text ? text : null;
+            },
+            left       : function () {
+              entered = null;
+            },
+            // Whether Enter is waiting for this text's best match.
+            isAwaited  : function (text) {
+              return entered !== null && entered === text;
             }
           };
         }
