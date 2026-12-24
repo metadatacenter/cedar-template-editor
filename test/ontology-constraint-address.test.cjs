@@ -58,7 +58,8 @@ test('controlled-term controller stages ontology without uri, deduplicates by ac
   const scope = {$on: () => {}, $watch: () => {}, field: null};
   const rootScope = {propertiesOf: () => ({}), schemaOf: (f) => f, $broadcast: () => {}, $on: () => {}};
   const vmInst = {};
-  Ctor.call(vmInst, element, {}, {}, rootScope, scope, (fn) => fn && fn(), {}, {}, {}, dataManipulation);
+  const data = {getOntologyTermCount: () => Promise.resolve(undefined)};
+  Ctor.call(vmInst, element, {}, {}, rootScope, scope, (fn) => fn && fn(), data, {}, {}, dataManipulation);
 
   vmInst.valueConstraint = {ontologies: [], branches: [], classes: [], valueSets: []};
   vmInst.field = {_valueConstraints: vmInst.valueConstraint};

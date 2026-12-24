@@ -18,6 +18,10 @@ define([
       return HttpBuilderService.get(UrlService.getOntologies());
     };
 
+    service.getOntology = function (acronym) {
+      return HttpBuilderService.get(UrlService.getOntology(acronym));
+    };
+
     service.getValueSetsCollections = function () {
       return HttpBuilderService.get(UrlService.getValueSetsCollections());
     };

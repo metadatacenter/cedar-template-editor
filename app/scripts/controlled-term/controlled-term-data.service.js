@@ -11,6 +11,7 @@ define([
   function controlledTermDataService(UIMessageService, ControlledTermHttpService, AuthorizedBackendService, $translate, $q) {
 
     var ontologiesCache = {};
+    var ontologyTermCounts = {};    // acronym -> promise of a count, so each ontology is asked for once
     var valueSetsCollectionsCache = {};
     var valueSetsCache = {};
 
@@ -31,6 +32,7 @@ define([
       getAllOntologies               : getAllOntologies,
       getOntologyById                : getOntologyById,
       getOntologyByLdId              : getOntologyByLdId,
+      getOntologyTermCount           : getOntologyTermCount,
       getVsCollectionById            : getVsCollectionById,
       getVsCollectionByLdId          : getVsCollectionByLdId,
       getAllValueSetCollections      : getAllValueSetCollections,
@@ -251,6 +253,30 @@ define([
     function getOntologyById(ontologyId) {
       init();
       return ontologiesCache[ontologyId];
+    }
+
+    /**
+     * How many terms an ontology holds, or undefined when the terminology server does not know.
+     *
+     * The ontology list carries no counts, because gathering them would cost several requests for
+     * every ontology in it. The count is therefore asked for one ontology at a time. It only informs
+     * the author, so a failure is not reported and the next call asks again.
+     */
+    function getOntologyTermCount(acronym) {
+      if (!ontologyTermCounts[acronym]) {
+        ontologyTermCounts[acronym] = AuthorizedBackendService.doCall(
+            ControlledTermHttpService.getOntology(acronym),
+            function (response) {
+              var details = response.data && response.data.details;
+              return details ? details.numberOfClasses : undefined;
+            },
+            function () {
+              delete ontologyTermCounts[acronym];
+              return undefined;
+            }
+        );
+      }
+      return ontologyTermCounts[acronym];
     }
 
     function getOntologyByLdId(ontologyLdId) {

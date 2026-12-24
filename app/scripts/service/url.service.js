@@ -284,6 +284,10 @@ define([
       return this.controlledTerm() + "/ontologies";
     };
 
+    service.getOntology = function (acronym) {
+      return this.controlledTerm() + "/ontologies/" + this.encodeURIComponent(acronym);
+    };
+
     service.getValueSetsCollections = function () {
       return this.controlledTerm() + "/vs-collections";
     };

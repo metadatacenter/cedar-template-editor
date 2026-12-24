@@ -147,10 +147,10 @@
               </tr>
               <tr>
                 <th translate>GENERIC.NumberTerms</th>
-                <td ng-if="ctdc.stagedOntologyValueConstraints[0].metricsAvailable">
+                <td ng-if="ctdc.stagedOntologyValueConstraints[0].numTerms !== undefined">
                   {{ctdc.stagedOntologyValueConstraints[0].numTerms | number}}
                 </td>
-                <td ng-if="!ctdc.stagedOntologyValueConstraints[0].metricsAvailable" translate>GENERIC.NA</td>
+                <td ng-if="ctdc.stagedOntologyValueConstraints[0].numTerms === undefined" translate>GENERIC.NA</td>
               </tr>
             </table>
           </div>

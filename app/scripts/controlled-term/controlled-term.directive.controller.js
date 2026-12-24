@@ -26,6 +26,7 @@ define([
                                              controlledTermDataService, controlledTermService, provisionalClassService,
                                              DataManipulationService) {
     var vm = this;
+    var stagedOntologyTermCount = null;   // promise of the staged ontology's count, while it is being asked for
 
 
     vm.setInitialFieldConstraints = setInitialFieldConstraints;
@@ -300,7 +301,10 @@ define([
           }
         }
         if (!alreadyAdded) {
-          vm.valueConstraint.ontologies.push(angular.copy(constraint));
+          var added = angular.copy(constraint);
+          vm.valueConstraint.ontologies.push(added);
+          // The author can add the ontology before its count arrives.
+          recordTermCount(added, stagedOntologyTermCount);
         }
       }
       vm.stagedOntologyValueConstraints = [];
@@ -416,13 +420,31 @@ define([
         // the meta-schema would read as a quantity.
         var ontologyTermCount = DataManipulationService.termCountOrUnknown(
             vm.currentOntology.info.details && vm.currentOntology.info.details.numberOfClasses);
+        stagedOntologyTermCount = null;
         if (ontologyTermCount !== undefined) {
           ontologyConstraint.numTerms = ontologyTermCount;
+        } else if (!ontologyConstraint.sourceSystem || ontologyConstraint.sourceSystem === 'bioportal') {
+          stagedOntologyTermCount = controlledTermDataService.getOntologyTermCount(ontologyConstraint.acronym);
+          recordTermCount(ontologyConstraint, stagedOntologyTermCount);
         }
         vm.stagedOntologyValueConstraints.push(ontologyConstraint);
       }
 
       vm.stageValueConstraintAction = "add_ontology";
+    }
+
+    /**
+     * Records a count on a constraint once it is known, and nothing when it is not.
+     */
+    function recordTermCount(constraint, termCount) {
+      if (constraint.numTerms === undefined && termCount) {
+        termCount.then(function (answer) {
+          var count = DataManipulationService.termCountOrUnknown(answer);
+          if (count !== undefined) {
+            constraint.numTerms = count;
+          }
+        });
+      }
     }
 
     /**
