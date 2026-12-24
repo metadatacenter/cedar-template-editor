@@ -15,11 +15,12 @@ define([
         'UrlService',
         'DataManipulationService',
         'CedarUser',
-        'CONST'
+        'CONST',
+        '$q'
       ];
 
       function resourceService($rootScope, authorizedBackendService, httpBuilderService, uiSettingsService,
-                               uiUtilService, urlService, DataManipulationService, CedarUser, CONST) {
+                               uiUtilService, urlService, DataManipulationService, CedarUser, CONST, $q) {
 
         var searchTerm = null;
         var categoryId = null;
@@ -48,7 +49,7 @@ define([
           getResourceShare         : getResourceShare,
           setResourceShare         : setResourceShare,
           transferResourceOwnership: transferResourceOwnership,
-          getUsers                 : getUsers,
+          createUserSearch         : createUserSearch,
           getGroups                : getGroups,
           getGroup                 : getGroup,
           createGroup              : createGroup,
@@ -909,7 +910,9 @@ define([
           }
         }
 
-        function getPrincipalPages(url, key, successCallback, errorCallback) {
+        // Reads every page, or only as many as it takes until enough(rows) holds. Resolving the promise
+        // `abandoned` cancels the request under way.
+        function getPrincipalPages(url, key, successCallback, errorCallback, enough, abandoned) {
           var maxPages = 200;
           var rows = [];
           var visited = {};
@@ -922,13 +925,17 @@ define([
             }
             visited[resolved.key] = true;
             pageCount++;
-            authorizedBackendService.doCall(httpBuilderService.get(resolved.requestUrl), function (response) {
+            var request = httpBuilderService.get(resolved.requestUrl);
+            if (abandoned) {
+              request.timeout = abandoned;
+            }
+            authorizedBackendService.doCall(request, function (response) {
               if (!response.data || !Array.isArray(response.data[key])) {
                 errorCallback({data: {message: 'Invalid principal page'}});
                 return;
               }
               rows = rows.concat(response.data[key]);
-              if (response.data.paging && response.data.paging.next) {
+              if (response.data.paging && response.data.paging.next && !(enough && enough(rows))) {
                 read(response.data.paging.next);
               } else {
                 var result = angular.copy(response.data);
@@ -940,8 +947,69 @@ define([
           read(url);
         }
 
-        function getUsers(successCallback, errorCallback) {
-          getPrincipalPages(withPrincipalPageSize(urlService.getUsers()), 'users', successCallback, errorCallback);
+        // Finds users by name for one picker, so that no page reads the whole user directory. A new
+        // search replaces the one before it: that request is cancelled and its promise never settles,
+        // since a rejection would make the typeahead drop the matches it shows.
+        function createUserSearch() {
+          var running = null;
+          var answered = null;
+          var entered = null;
+
+          function cancel() {
+            if (running) {
+              running.resolve();
+              running = null;
+            }
+          }
+
+          // Promises the users whose name contains the text and whom accept(user) admits. The server
+          // pages the matches in name order, and pages are read until `wanted` users are admitted or
+          // no matches remain.
+          function find(text, accept, wanted) {
+            cancel();
+            answered = null;
+            var search = running = $q.defer();
+            var result = $q.defer();
+            getPrincipalPages(urlService.getUsers() + '?limit=50&q=' + encodeURIComponent(text), 'users',
+                function (response) {
+                  if (running !== search) { return; }
+                  running = null;
+                  answered = text;
+                  result.resolve(response.users.filter(accept));
+                },
+                function (error) {
+                  if (running !== search) { return; }
+                  running = null;
+                  result.reject(error);
+                },
+                function (users) {
+                  return users.filter(accept).length >= wanted;
+                },
+                search.promise);
+            return result.promise;
+          }
+
+          return {
+            find       : find,
+            cancel     : cancel,
+            // Whether the matches shown are those for this text.
+            hasAnswered: function (text) {
+              return answered === text;
+            },
+            // Enter pressed before the search has answered is remembered, and any other key or leaving
+            // the input forgets it.
+            keyPressed : function (event) {
+              var text = event.target.value.trim();
+              entered = event.which === 13 && text && answered !== text ? text : null;
+            },
+            left       : function () {
+              entered = null;
+            },
+            // Whether Enter is waiting for this text's best match.
+            isAwaited  : function (text) {
+              return entered !== null && entered === text;
+            }
+          };
         }
 
         function getGroups(successCallback, errorCallback) {

@@ -18,6 +18,9 @@ define([
     var getResourceShare;
     var getResourceReport;
     var getGroups;
+    var findUsers;
+    var awaited;
+    var showBackendError;
     var confirmedExecution;
     var flashSuccess;
     var refreshWorkspace;
@@ -30,7 +33,7 @@ define([
       });
     }));
 
-    beforeEach(inject(function ($controller, $injector, $rootScope, $timeout) {
+    beforeEach(inject(function ($controller, $injector, $rootScope, $timeout, $q) {
       resource = {'@id': 'template-one', 'schema:name': 'Study', resourceType: 'template'};
       owner = {'@id': 'user-one', firstName: 'Ada', lastName: 'Lovelace', resourceType: 'user'};
       candidate = {'@id': 'user-two', firstName: 'Grace', lastName: 'Hopper', resourceType: 'user'};
@@ -43,6 +46,11 @@ define([
 
       getResourceReport = jasmine.createSpy('getResourceReport').and.callFake(function (selected, success) { success(selected); });
       getGroups = jasmine.createSpy('getGroups').and.callFake(function (success) { success({groups: [group]}); });
+      // The server's matches, without the paging that createUserSearch does.
+      findUsers = jasmine.createSpy('findUsers').and.callFake(function (text, accept) {
+        return $q.resolve([owner, candidate].filter(accept));
+      });
+      showBackendError = jasmine.createSpy('showBackendError');
       getResourceShare = jasmine.createSpy('getResourceShare').and.callFake(function (selected, success) {
         success(permissions);
       });
@@ -70,7 +78,10 @@ define([
           canTransferOwnership: function () { return true; },
           canManageGrants: function () { return true; },
           getResourceReport: getResourceReport,
-          getUsers: function (success) { success({users: [owner, candidate]}); },
+          createUserSearch: function () {
+            return {find: findUsers, cancel: jasmine.createSpy('cancel'), hasAnswered: function (text) { return text === 'gr'; },
+              isAwaited: function (text) { return text === awaited; }};
+          },
           getGroups: getGroups,
           getResourceShare: getResourceShare,
           setResourceShare: setResourceShare,
@@ -79,7 +90,7 @@ define([
         UIMessageService: {
           confirmedExecution: confirmedExecution,
           flashSuccess: flashSuccess,
-          showBackendError: jasmine.createSpy('showBackendError')
+          showBackendError: showBackendError
         },
         UISettingsService: {},
         AuthorizedBackendService: {},
@@ -89,12 +100,87 @@ define([
       scope.$broadcast('shareModalVisible', [true, resource]);
     }));
 
+    // What the picker lists for a text.
+    function offered(text) {
+      var nodes;
+      inject(function ($q) {
+        $q.when(controller.findPrincipals(text)).then(function (found) { nodes = found; }).catch(function () {});
+      });
+      scope.$apply();
+      return nodes;
+    }
+
+    it('reads no users until a name is typed, and lists users and groups in one alphabetical list', function () {
+      expect(findUsers).not.toHaveBeenCalled();
+      controller.shares = [];
+      candidate['schema:name'] = 'Hopper Rear Admiral';
+      var zora = {'@id': 'user-three', 'schema:name': 'Zora R', firstName: 'Zora', lastName: 'R'};
+      inject(function ($q) {
+        findUsers.and.callFake(function (text, accept) { return $q.resolve([candidate, zora].filter(accept)); });
+      });
+      expect(offered('r').map(function (node) { return node.name; })).toEqual(['Grace Hopper', 'Researchers', 'Zora R']);
+      expect(findUsers.calls.mostRecent().args[0]).toBe('r');
+      expect(findUsers.calls.mostRecent().args[2]).toBe(8);
+    });
+
+    it('offers neither the owner nor anyone who has a role, and at most eight', function () {
+      expect(offered('a')).toEqual([]);
+      controller.removeShare(candidate, resource);
+      expect(offered('GRACE')).toEqual([candidate]);
+      inject(function ($q) {
+        findUsers.and.returnValue($q.resolve(Array.from({length: 12}, function (_, i) {
+          return {'@id': 'user-' + i, 'schema:name': 'Ann ' + (10 + i), firstName: 'Ann', lastName: String(10 + i)};
+        })));
+      });
+      expect(offered('ann').length).toBe(8);
+    });
+
+    it('grants a role to the user chosen, whom no list holds', function () {
+      controller.model.users.node = {'@id': 'user-far', firstName: 'Zed', lastName: 'Far', resourceType: 'user'};
+      controller.model.users.role = 'editor';
+      controller.addSelectedShare(resource);
+      expect(setResourceShare).toHaveBeenCalled();
+      expect(permissions.userPermissions[1].user['@id']).toBe('user-far');
+      expect(permissions.userPermissions[1].role).toBe('editor');
+      expect(controller.model.users.node).toBeNull();
+    });
+
+    it('reports a failed search while the dialog is open', function () {
+      inject(function ($q) { findUsers.and.callFake(function () { return $q.reject({status: 503}); }); });
+      expect(offered('gr')).toBeUndefined();
+      expect(showBackendError).toHaveBeenCalledWith('SERVER.USERS.load.error', {status: 503});
+      showBackendError.calls.reset();
+      controller.modalVisible = false;
+      offered('gr');
+      expect(showBackendError).not.toHaveBeenCalled();
+    });
+
+    it('lets Enter and Tab choose only from the matches for the text shown', function () {
+      function press(which, value) { return controller.mayChoosePrincipal({which: which, target: {value: value}}); }
+      expect(press(13, 'gr ')).toBe(true);
+      expect(press(9, 'gr')).toBe(true);
+      expect(press(13, 'gra')).toBe(false);
+      expect(press(40, 'gr')).toBe(false);
+    });
+
+    it('chooses the best match when Enter was pressed before the search answered', function () {
+      controller.shares = [];
+      awaited = 'gra';
+      expect(offered('gra')).toEqual([]);
+      expect(controller.model.users.node).toBe(candidate);
+      controller.model.users.node = null;
+      awaited = 'nobody';
+      expect(offered('nobody')).toEqual([]);
+      expect(controller.model.users.node).toBeNull();
+      awaited = null;
+    });
+
     it('removes a grant using its ID even when the caller has a separate object', function () {
       controller.removeShare({'@id': group['@id']}, resource);
       expect(controller.shares.length).toBe(1);
       expect(controller.shares[0].node['@id']).toBe(candidate['@id']);
       // Removing access does not delete the group: it becomes available to add again.
-      expect(controller.availablePrincipals()).toContain(group);
+      expect(offered('researchers')).toEqual([group]);
       expect(setResourceShare).toHaveBeenCalled();
     });
 
@@ -122,7 +208,8 @@ define([
       expect(controller.shares).toBeNull();
       expect(controller.selectedResource).toBeNull();
       expect(controller.getResourceName()).toBe('Next');
-      expect(controller.availablePrincipals()).toEqual([]);
+      expect(offered('researchers')).toEqual([]);
+      expect(findUsers).not.toHaveBeenCalled();
       expect(controller.permissionsBusy()).toBe(true);
     });
 

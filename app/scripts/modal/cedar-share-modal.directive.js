@@ -18,6 +18,7 @@ define([
       function cedarShareModalDirective(CedarUser) {
 
         cedarShareModalController.$inject = [
+          '$q',
           '$timeout',
           '$scope',
           '$translate',
@@ -30,7 +31,7 @@ define([
           'CONST'
         ];
 
-        function cedarShareModalController($timeout, $scope, $translate, $uibModal, CedarUser,
+        function cedarShareModalController($q, $timeout, $scope, $translate, $uibModal, CedarUser,
                                            resourceService,
                                            UIMessageService, UISettingsService,
                                            AuthorizedBackendService, CONST) {
@@ -55,12 +56,9 @@ define([
           vm.updateUserPermission = updateUserPermission;
           vm.clearTypeAheadUser = clearTypeAheadUser;
           vm.clearTypeAheadGroup = clearTypeAheadGroup;
-          vm.selectedUserId = null;
-
           vm.selectedGroupId = null;
           vm.selectedNodeId = null;
           vm.giveNodeRole = 'viewer';
-          vm.resourceUsers = null;
           vm.resourcePermissions = null;
           vm.shares = null;
           vm.resourceNodes = null;
@@ -73,7 +71,10 @@ define([
           vm.getResourceTypeLabel = getResourceTypeLabel;
           vm.isFolder = isFolder;
           vm.getPrincipalTypeLabel = getPrincipalTypeLabel;
-          vm.availablePrincipals = availablePrincipals;
+          vm.findPrincipals = findPrincipals;
+          vm.mayChoosePrincipal = mayChoosePrincipal;
+          var userSearch = resourceService.createUserSearch();
+          vm.userSearch = userSearch;
           vm.principalSelected = principalSelected;
           vm.addSelectedShare = addSelectedShare;
           vm.requestOwnershipTransfer = requestOwnershipTransfer;
@@ -194,6 +195,11 @@ define([
 
           // get the node for this id
           function getNode(id) {
+            // The principal chosen in the picker, who may be a user no list holds.
+            var chosen = vm.model.users.node;
+            if (chosen && chosen['@id'] === id) {
+              return chosen;
+            }
             if (vm.resourceNodes) {
               for (var i = 0; i < vm.resourceNodes.length; i++) {
                 if (vm.resourceNodes[i]['@id'] === id) {
@@ -202,7 +208,7 @@ define([
               }
             }
             // Existing grants already carry their principal. Their role controls can be ready
-            // before the independent user/group directory finishes loading.
+            // before the independent group directory finishes loading.
             if (vm.shares) {
               for (var j = 0; j < vm.shares.length; j++) {
                 if (vm.shares[j].node['@id'] === id) {
@@ -343,43 +349,22 @@ define([
 
           }
 
-          // get all the users and groups on the system
+          // get all the groups on the system
           function getNodes() {
             var opening = shareOpening;
-
-              // get the users
-              resourceService.getUsers(
-                  function (response) {
-                    if (opening !== shareOpening) { return; }
-                    vm.resourceUsers = response.users;
-                    vm.selectedUserId = initNodes(vm.resourceUsers);
-
-
-                    // get groups
-                    resourceService.getGroups(
-                        function (response) {
-                          if (opening !== shareOpening) { return; }
-                          vm.resourceGroups = response.groups;
-                          vm.selectedGroupId = initNodes(vm.resourceGroups);
-
-                          // resource nodes is the users and groups combined
-                          vm.resourceNodes = [];
-                          vm.resourceNodes = vm.resourceNodes.concat(vm.resourceUsers);
-                          vm.resourceNodes = vm.resourceNodes.concat(vm.resourceGroups);
-                          vm.selectedNodeId = initNodes(vm.resourceNodes);
-
-                        },
-                        function (error) {
-                          UIMessageService.showBackendError('SERVER.GROUPS.load.error',
-                              error);
-                        }
-                    );
-                  },
-                  function (error) {
-                    UIMessageService.showBackendError('SERVER.USERS.load.error', error);
-                  }
-              );
-            }
+            resourceService.getGroups(
+                function (response) {
+                  if (opening !== shareOpening) { return; }
+                  vm.resourceGroups = response.groups;
+                  vm.selectedGroupId = initNodes(vm.resourceGroups);
+                  vm.resourceNodes = vm.resourceGroups.slice();
+                  vm.selectedNodeId = vm.selectedGroupId;
+                },
+                function (error) {
+                  UIMessageService.showBackendError('SERVER.GROUPS.load.error', error);
+                }
+            );
+          }
 
           // remove the share permission on this node
           function removeShare(node, resource) {
@@ -462,13 +447,40 @@ define([
             return false;
           }
 
-          function availablePrincipals() {
-            if (permissionsBusy() || !vm.resourceNodes) {
+          // the users and groups the text finds by name, except the owner and those who have a role
+          function findPrincipals(text) {
+            if (permissionsBusy()) {
               return [];
             }
-            return vm.resourceNodes.filter(function (node) {
-              return !isOwner(node) && !isDirectlyShared(node);
+            var opening = shareOpening;
+            var limit = 8;
+            var lowered = text.toLowerCase();
+            function offered(node) {
+              return !isOwner(node) && !isDirectlyShared(node) && getName(node).toLowerCase().indexOf(lowered) !== -1;
+            }
+            return userSearch.find(text, offered, limit).then(function (users) {
+              // initNodes sorts users and groups into one list by name
+              var nodes = users.concat((vm.resourceNodes || []).filter(offered));
+              initNodes(nodes);
+              if (nodes.length && userSearch.isAwaited(text)) {
+                vm.model.users.node = nodes[0];
+                principalSelected(nodes[0]);
+                return [];
+              }
+              return nodes.slice(0, limit);
+            }, function (error) {
+              if (opening === shareOpening && vm.modalVisible) {
+                UIMessageService.showBackendError('SERVER.USERS.load.error', error);
+              }
+              return $q.reject(error);
             });
+          }
+
+          // Enter and Tab choose the active match. While a search is under way the matches shown are for
+          // the text before it, so neither key chooses one. Enter then chooses the best match once the
+          // search answers.
+          function mayChoosePrincipal(event) {
+            return (event.which === 13 || event.which === 9) && userSearch.hasAnswered(event.target.value.trim());
           }
 
           function principalSelected(node) {
@@ -663,10 +675,7 @@ define([
             vm.model[section].name  = '';
 
 
-            // resource nodes is the users and groups combined
-            vm.resourceNodes = [];
-            vm.resourceNodes = vm.resourceNodes.concat(vm.resourceUsers);
-            vm.resourceNodes = vm.resourceNodes.concat(vm.resourceGroups);
+            vm.resourceNodes = vm.resourceGroups.slice();
             vm.selectedNodeId = initNodes(vm.resourceNodes);
 
             $timeout(function () {
@@ -813,14 +822,13 @@ define([
           // initialize the share dialog
           function openShare(resource) {
             shareOpening++;
+            userSearch.cancel();
             vm.selectedResource = null;
             vm.shares = null;
             getResourceDetails(resource);
             vm.selectedNodeId = null;
-            vm.selectedUserId = null;
             vm.selectedGroupId = null;
             vm.giveNodeRole = 'viewer';
-            vm.resourceUsers = null;
             vm.resourceGroups = null;
             vm.resourceNodes = null;
             vm.resourcePermissions = null;

@@ -53,7 +53,11 @@
             ng-model="groups.newMember"
             placeholder="Search for a user"
             typeahead-editable="false"
-            uib-typeahead="user as user.name for user in groups.availableMembers() | filter:{name:$viewValue} | limitTo:10"
+            uib-typeahead="user as user.name for user in groups.findMembers($viewValue)"
+            typeahead-wait-ms="200"
+            typeahead-should-select="groups.mayChooseMember($event)"
+            ng-keydown="groups.userSearch.keyPressed($event)"
+            ng-blur="groups.userSearch.left()"
             typeahead-select-on-exact="true">
       </div>
       <button type="button" class="btn btn-primary groups-primary-action"

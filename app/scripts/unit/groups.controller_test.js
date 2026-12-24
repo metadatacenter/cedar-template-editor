@@ -26,7 +26,13 @@ define([
     beforeEach(module('cedar.templateEditor.groups.controller'));
     beforeEach(module('my.templates'));
 
-    beforeEach(inject(function (_$controller_, _$rootScope_, $templateCache) {
+    var findUsers;
+
+    beforeEach(inject(function (_$controller_, _$rootScope_, $templateCache, $q) {
+      // The server's matches, without the paging that createUserSearch does.
+      findUsers = jasmine.createSpy('findUsers').and.callFake(function (text, accept) {
+        return $q.resolve([anotherUser, currentUser].filter(accept));
+      });
       $controller = _$controller_;
       $rootScope = _$rootScope_;
       groupPageTemplate = $templateCache.get('scripts/groups/groups.html?v=karma');
@@ -61,8 +67,9 @@ define([
           }
         },
         resourceService: {
-          getUsers: function (success) {
-            success({users: [anotherUser, currentUser]});
+          createUserSearch: function () {
+            return {find: findUsers, hasAnswered: function (text) { return text === 'gr'; },
+              isAwaited: function (text) { return text === 'grace'; }};
           },
           getGroups: function (success) {
             success({groups: [{'schema:name': 'Everybody', specialGroup: true}]});
@@ -99,8 +106,7 @@ define([
     it('introduces groups as their own account-level page', function () {
       expect($rootScope.pageTitle).toBe('Groups');
       expect(controller.activeTab).toBe('manage');
-      expect(controller.users[0].name).toBe('Ada Lovelace');
-      expect(controller.users[1].name).toBe('Grace Hopper');
+      expect(findUsers).not.toHaveBeenCalled();
       expect(controller.groups[0].name).toBe('Everyone');
     });
 
@@ -379,6 +385,35 @@ define([
       expect(flashSuccess).toHaveBeenCalledWith('SERVER.GROUPS.delete.success', {title: 'Researchers'}, 'GENERIC.Deleted');
     });
 
+    // What the member picker lists for a text.
+    function membersFound(text) {
+      var found;
+      controller.findMembers(text).then(function (users) { found = users; }).catch(function () {});
+      $rootScope.$apply();
+      return found;
+    }
+
+    it('lists the users a search finds by the name shown, in alphabetical order', function () {
+      expect(membersFound('A').map(function (user) { return user.name; })).toEqual(['Ada Lovelace', 'Grace Hopper']);
+      expect(membersFound('hopper')).toEqual([anotherUser]);
+    });
+
+    it('reports a failed member search', function () {
+      inject(function ($q) { findUsers.and.callFake(function () { return $q.reject({status: 503}); }); });
+      expect(membersFound('gr')).toBeUndefined();
+      expect(showBackendError).toHaveBeenCalledWith('SERVER.USERS.load.error', {status: 503});
+    });
+
+    it('lets Enter choose a member only from the matches for the text shown', function () {
+      expect(controller.mayChooseMember({which: 13, target: {value: 'gr'}})).toBe(true);
+      expect(controller.mayChooseMember({which: 13, target: {value: 'gra'}})).toBe(false);
+    });
+
+    it('chooses the best match when Enter was pressed before the search answered', function () {
+      expect(membersFound('grace')).toEqual([]);
+      expect(controller.newMember).toBe(anotherUser);
+    });
+
     it('adds only users who are not already members', function () {
       controller.selectedGroup = {
         'schema:name': 'Researchers',
@@ -390,7 +425,9 @@ define([
         success({});
       });
 
-      expect(controller.availableMembers()).toEqual([anotherUser]);
+      expect(findUsers).not.toHaveBeenCalled();
+      expect(membersFound('a')).toEqual([anotherUser]);
+      expect(findUsers.calls.mostRecent().args[2]).toBe(10);
       controller.newMember = anotherUser;
       controller.addMember();
 
