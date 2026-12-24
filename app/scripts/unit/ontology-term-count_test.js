@@ -87,6 +87,8 @@ define([
         field = {'@id': 'tmp-1', _valueConstraints: {}};
         count = $q.defer();
         asked = [];
+        // The controller sets up a tooltip half a second later, which would fail during another test.
+        spyOn(window, 'setTimeout');
         vm = $controller('controlledTermDirectiveController', {
           $scope: $rootScope.$new(),
           $element: {parents: function () { return {modal: angular.noop, on: angular.noop}; }},
