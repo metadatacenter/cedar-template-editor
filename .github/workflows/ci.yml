@@ -26,10 +26,10 @@ jobs:
       - name: Check out the frontend
         uses: actions/checkout@v7
 
-      - name: Use Node 24.22.1
+      - name: Use Node 24.24.0
         uses: actions/setup-node@v6
         with:
-          node-version: 24.22.1
+          node-version: 24.24.0
           cache: npm
 
       - name: Install the locked dependency graph
