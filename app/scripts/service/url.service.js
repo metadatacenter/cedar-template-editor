@@ -304,10 +304,6 @@ define([
       return this.controlledTerm() + "/ontologies/" + ontology + "/properties/roots";
     };
 
-    service.createClass = function () {
-      return this.controlledTerm() + '/ontologies/CEDARPC/classes';
-    };
-
     service.getClassById = function (acronym, classId) {
       return this.controlledTerm() + '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(classId);
     };

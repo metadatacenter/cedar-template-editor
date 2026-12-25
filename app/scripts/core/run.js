@@ -11,7 +11,7 @@ define([
   cedarTemplateEditorCoreRun.$inject = ['$rootScope', '$window', 'DataTemplateService',
                                         'DataManipulationService', 'FieldTypeService', 'UrlService',
                                         'UserService', 'RichTextConfigService',
-                                        'provisionalClassService', 'CedarUser', 'UISettingsService', 'FrontendUrlService',
+                                        'CedarUser', 'UISettingsService', 'FrontendUrlService',
                                         'MessagingService',
                                         '$httpParamSerializer', '$location', 'UIMessageService'];
 
@@ -19,7 +19,7 @@ define([
   function cedarTemplateEditorCoreRun($rootScope, $window, DataTemplateService,
                                       DataManipulationService, FieldTypeService, UrlService,
                                       UserService, RichTextConfigService,
-                                      provisionalClassService, CedarUser, UISettingsService, FrontendUrlService,
+                                      CedarUser, UISettingsService, FrontendUrlService,
                                       MessagingService,
                                       $httpParamSerializer, $location, UIMessageService) {
 
@@ -53,7 +53,6 @@ define([
     FieldTypeService.init();
     UrlService.init();
     FrontendUrlService.init();
-    provisionalClassService.init();
     DataManipulationService.init();
     UISettingsService.init();
     MessagingService.init();

@@ -38,10 +38,6 @@ define([
       return HttpBuilderService.get(UrlService.getRootProperties(ontology));
     };
 
-    service.createClass = function(newClass) {
-      return HttpBuilderService.post(UrlService.createClass(), angular.toJson(newClass));
-    };
-
     service.getClassById = function (acronym, classId) {
       return HttpBuilderService.get(UrlService.getClassById(acronym, classId));
     };

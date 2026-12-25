@@ -256,7 +256,7 @@ define([
       }
 
       if (!alreadyAdded && constraint) {
-        if (constraint.label === '' && !constraint.provisionalClass) {
+        if (constraint.label === '') {
           var i = vm.stagedOntologyClassValueConstraints.indexOf(constraint);
           constraint.label = vm.stagedOntologyClassValueConstraintData[i].label;
         }
@@ -630,13 +630,6 @@ define([
     });
 
     $scope.$on(
-        'cedar.templateEditor.controlledTerm.provisionalClassController.provisionalClassSaved',
-        function (event, args) {
-          addClass(args.class, args.ontology);
-        }
-    );
-
-    $scope.$on(
         'cedar.templateEditor.controlledTerm.propertyCreated',
         function (event, args) {
           if (vm.filterSelection === 'properties') {
@@ -652,20 +645,6 @@ define([
         }
     );
 
-
-    $scope.$on(
-        'cedar.templateEditor.controlledTerm.provisionalClassController.provisionalClassSavedAsOntologyValueConstraint',
-        function (event, args) {
-          var constraint = {
-            'uri'      : args.class['@id'],
-            'prefLabel': args.class.prefLabel,
-            'type'     : 'OntologyClass',
-            'label'    : args.class.prefLabel,
-            'source'   : args.ontology.details.ontology.acronym,
-          };
-          addOntologyClassToValueConstraint(constraint);
-        }
-    );
 
     $scope.$watch("field", function (newValue, oldValue) {
       var i, classId, acronym, properties;

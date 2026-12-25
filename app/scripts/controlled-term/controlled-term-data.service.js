@@ -41,7 +41,6 @@ define([
       getValueSetByLdId              : getValueSetByLdId,
       getValueTree                   : getValueTree,
       getValueSetTree                : getValueSetTree,
-      createClass                    : createClass,
       getRootClasses                 : getRootClasses,
       getRootProperties              : getRootProperties,
       getClassChildren               : getClassChildren,
@@ -279,19 +278,6 @@ define([
       var cleanLdId = vscLdId.replace(/\/$/, "");
       var vscId = cleanLdId.substr(cleanLdId.lastIndexOf('/') + 1);
       return getVsCollectionById(vscId);
-    }
-
-    function createClass(newClass) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.createClass(newClass),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
     }
 
     function getRootClasses(ontology) {

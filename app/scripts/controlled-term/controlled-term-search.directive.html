@@ -3,9 +3,8 @@
 
 <!-- Field types -->
 <span ng-show="tsc.isFieldTypesMode() && !tsc.searchTerm">
-  <span ng-show="tsc.isSearching() && !tsc.isCreatingMappings">
-  Find a term in BioPortal or
-  <button type="button" class="btn btn-create-term" ng-click="tsc.switchToCreate()">Create a New Term</button>
+  <span ng-show="tsc.isSearching()">
+  Find a term in BioPortal
   <span ng-if="tsc.fieldName.trim().length > 0">to set the type of the field value for
     <span class="highlighted">'{{tsc.fieldName}}'</span>
     . Note: field values must be URIs.
@@ -16,17 +15,15 @@
 
 <!-- Field values -->
 <span ng-show="tsc.isFieldValuesMode() && !tsc.searchTerm">
-<span ng-show="tsc.isSearching()  && !tsc.isCreatingMappings"
-    class="creation-container">Find terms in BioPortal or <button type="button" class="btn btn-create-term"
-    ng-click="tsc.switchToCreate('classes')">Create New Terms
-</button> to constrain the values of the <span ng-if="tsc.fieldName.trim().length > 0" class="highlighted">'{{tsc.fieldName}}'</span> field</span>
+<span ng-show="tsc.isSearching()"
+    class="creation-container">Find terms in BioPortal to constrain the values of the <span ng-if="tsc.fieldName.trim().length > 0" class="highlighted">'{{tsc.fieldName}}'</span> field</span>
 </span>
 
 <!-- Property types -->
 <div ng-if="tsc.isFieldPropertiesMode() && !tsc.searchTerm">
   <!-- searching header only -->
   <div ng-if="tsc.isSearching()">
-    <span ng-if="!tsc.isCreatingMappings">
+    <span>
       Find a property in BioPortal or <button type="button" class="btn btn-create-term"
         ng-click="tsc.switchToCreate('properties')">Enter Property URI</button>
     </span>
@@ -163,7 +160,7 @@
     </div>
   </div>
   <div class="search-messages" ng-if="tsc.isSearchingOntologies()">
-    <div ng-if="tsc.ontologiesFound.length > 0 && !tsc.isCreatingMappings">
+    <div ng-if="tsc.ontologiesFound.length > 0">
       <span ng-if="tsc.searchQuery" class="search-msg">{{tsc.ontologiesFound.length}} ontologies found for the query '{{tsc.searchQuery}}'. </span>
       <span ng-if="!tsc.searchQuery" class="search-msg">{{tsc.ontologiesFound.length}} ontologies. </span>
       <span class="search-msg">Click on an ontology below to explore it</span>
@@ -565,58 +562,3 @@
 
 </div>
 </div>
-
-<!-- Field types - Create term -->
-<div ng-if="tsc.isCreating() && tsc.isFieldTypesMode()" class="creation-container">
-<span>Please provide the following information for the term you want to create or
-  <button type="button" class="btn btn-create-term" ng-click="tsc.switchToSearch('classes')">Go Back to Term Search
-  </button></span>
-
-  <div class="clear form-group add-ontology-class"
-      ng-controller="provisionalClassController as pcc">
-    <ng-include src="'scripts/controlled-term/create-ontology-class.html'"></ng-include>
-    <div class="clear btn-create-term">
-      <button type="button"
-          class="std-button btn"
-          ng-click="pcc.saveAsFieldItem(pcc.provisionalClass)"
-          ng-disabled="!pcc.isValid()">Create Term
-      </button>
-      <i class="cedar-svg-help-circle help-icon"
-          uib-tooltip="The term will be created in the CEDARPC (CEDAR Provisional Classes) BioPortal ontology and added to your template"></i>
-    </div>
-  </div>
-</div>
-
-<!-- Field values - Create Term -->
-<div ng-if="tsc.isCreating() && tsc.isFieldValuesMode()" class="creation-container">
-  <span>Please choose an option below or <button type="button" class="btn btn-create-term"
-      ng-click="tsc.switchToSearch('classes')">Go Back to Term Search
-  </button></span>
-  <!--Tab Headers-->
-  <div class="element-toggles">
-    <!-- Create Term (Tab Header) -->
-    <div class="element-toggle-add-values active">
-      <span>Create Term</span>
-    </div>
-  </div>
-
-  <!-- Tabs content -->
-  <div>
-    <!-- Create Term (Tab Content) -->
-    <div class="clear form-group add-ontology-class"
-        ng-controller="provisionalClassController as pcc">
-      <ng-include src="'scripts/controlled-term/create-ontology-class.html'"></ng-include>
-      <div class="clear btn-create-term">
-        <button type="button"
-            class="std-button btn"
-            ng-click="pcc.saveAsOntologyClassValueConstraint(pcc.provisionalClass)"
-            ng-disabled="!pcc.isValid()">Create Term
-        </button>
-        <i class="cedar-svg-help-circle help-icon"
-            uib-tooltip="The term will be created in the (CEDAR Provisional Classes) BioPortal ontology and added to your template"></i>
-      </div>
-    </div>
-  </div>
-</div>
-
-

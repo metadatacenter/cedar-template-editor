@@ -224,6 +224,16 @@ async function autocomplete(constraints, answer) {
   return {...app, type};
 }
 
+test('picker: a field\'s values are searched after a property was entered by hand', async () => {
+  const {tsc} = await picker({searchMode: 'properties', searchScope: 'properties'});
+  tsc.switchToCreate('properties');
+  assert.deepEqual([tsc.isCreating(), tsc.isSearching()], [true, false]);
+  // Opening the dialog for the field's values sets these two and leaves the picker's mode alone.
+  tsc.searchMode = 'values';
+  tsc.searchScope = 'classes';
+  assert.deepEqual([tsc.isCreating(), tsc.isSearchingClasses()], [false, true]);
+});
+
 test('autocomplete: an ontology is searched by acronym and its answer keeps the served order', async () => {
   const {type} = await autocomplete({ontologies: [{acronym: 'REMOTE', uri: ontologyUrl('REMOTE')}]}, () => page([
     hit('OntologyClass', 'http://remote.test/onto.owl#M1', 'Melanoma', ontologyUrl('REMOTE'), {notation: 'M1'}),

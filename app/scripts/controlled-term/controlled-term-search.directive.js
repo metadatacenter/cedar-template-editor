@@ -1,11 +1,10 @@
 'use strict';
 
 define([
-      'angular',
-      'cedar/template-editor/controlled-term/provisional-class.controller'
+      'angular'
     ], function (angular) {
       angular.module('cedar.templateEditor.controlledTerm.controlledTermSearchDirective',
-          ['ngTagsInput', 'uiSwitch', 'cedar.templateEditor.controlledTerm.provisionalClassController'])
+          ['ngTagsInput'])
           .directive('controlledTermSearch', controlledTermSearchDirective);
 
       controlledTermSearchDirective.$inject = ["StringUtilsService"];
@@ -246,7 +245,6 @@ define([
             if (!keepSearchScope) {
               vm.searchOptionsVisible = false;
             }
-            // vm.isCreatingMappings is not re-initialized here because its value is passed to the directive
             if (!keepSearchQuery) {
               vm.searchQuery = '';
             }
@@ -295,27 +293,29 @@ define([
           }
 
           function isSearching() {
-            return (vm.action === 'search');
+            return !isCreating();
           }
 
           function isSearchingClasses() {
-            return (vm.action === 'search' && vm.searchScope === 'classes');
+            return (isSearching() && vm.searchScope === 'classes');
           }
 
           function isSearchingOntologies() {
-            return (vm.action === 'search' && vm.searchScope === 'ontologies');
+            return (isSearching() && vm.searchScope === 'ontologies');
           }
 
           function isSearchingValueSets() {
-            return (vm.action === 'search' && vm.searchScope === 'value-sets');
+            return (isSearching() && vm.searchScope === 'value-sets');
           }
 
           function isSearchingProperties() {
-            return (vm.action === 'search' && vm.searchScope === 'properties');
+            return (isSearching() && vm.searchScope === 'properties');
           }
 
+          // Only a property can be entered by hand. The mode outlives the dialog, so the dialog for a
+          // field's values, opened next, would otherwise have nothing to show.
           function isCreating() {
-            return (vm.action === 'create');
+            return (vm.action === 'create' && isFieldPropertiesMode());
           }
 
           function isEmptySearchQuery() {
@@ -623,7 +623,6 @@ define([
             resetCallback        : '=',
             addCallback          : '=',
             isLoadingClassDetails: '=',
-            isCreatingMappings   : '=',
             treeVisible          : '=',
             modalId              : '=',
             searchScope          : '='
