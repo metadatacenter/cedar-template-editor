@@ -18,9 +18,6 @@ define([
       loadOntologyRootProperties: loadOntologyRootProperties,
       loadTreeOfClass        : loadTreeOfClass,
       loadTreeOfProperty     : loadTreeOfProperty,
-      loadTreeOfValue        : loadTreeOfValue,
-      loadTreeOfValueSet     : loadTreeOfValueSet,
-      sortBrowseResults      : sortBrowseResults,
       sortOntologyTree       : sortOntologyTree,
       getLastFragmentOfUri   : getLastFragmentOfUri
     };
@@ -88,21 +85,6 @@ define([
     }
 
     /**
-     * Browse results sort.
-     */
-    function sortBrowseResults(a, b) {
-      var aName = getValuesBrowseDisplayLabel(a);
-      var bName = getValuesBrowseDisplayLabel(b);
-      if (aName < bName) {
-        return -1;
-      } else if (aName == bName) {
-        return 0;
-      } else {
-        return 1;
-      }
-    }
-
-    /**
      * Ontology tree sort.
      */
     function sortOntologyTree(a, b) {
@@ -122,17 +104,6 @@ define([
     /**
      * Private functions.
      */
-
-    /**
-     * Helper function to get display label of values browse result.
-     */
-    function getValuesBrowseDisplayLabel(result) {
-      if (result.type == 'Ontology') {
-        return result.name.trim();
-      } else if (result.type == 'ValueSet') {
-        return result.prefLabel.trim();
-      }
-    }
 
     function loadOntologyRootClasses(ontology, $scope) {
       $scope.searchPreloader = true;
@@ -229,52 +200,6 @@ define([
         info: controlledTermDataService.getOntologyById(ontologyAcronym),
         tree: controlledTermDataService.getPropertyTree(ontologyAcronym, selection['@id']),
       }).then(function (values) {
-        $scope.currentOntology = values;
-        $scope.searchPreloader = false;
-        $scope.isLoadingClassDetails = false;
-      });
-    }
-
-    function loadTreeOfValue(selection, $scope) {
-      $scope.searchPreloader = true;
-      $scope.selectedClass = null;
-      $scope.isLoadingClassDetails = true;
-      var ontologyAcronym = getLastFragmentOfUri(selection.source);
-      $scope.selectedClass = selection;
-      // Get value details
-      controlledTermDataService.getValueById(ontologyAcronym, selection["@id"]).then(function (response) {
-        $scope.classDetails = response;
-        // Values do not have children
-        if ($scope.selectedClass) {
-          $scope.selectedClass.hasChildren = false;
-        }
-      });
-      $q.all({
-        info: controlledTermDataService.getVsCollectionById(ontologyAcronym),
-        vs  : controlledTermDataService.getValueTree(selection['@id'], ontologyAcronym),
-      }).then(function (values) {
-        values.tree = values.vs.children;
-        delete values.vs.children;
-        delete values.vs.hasChildren;
-        $scope.currentOntology = values;
-        $scope.searchPreloader = false;
-        $scope.isLoadingClassDetails = false;
-      });
-    }
-
-    function loadTreeOfValueSet(selection, $scope) {
-      $scope.searchPreloader = true;
-      $scope.selectedClass = selection;
-      $scope.classDetails = null;
-      $scope.isLoadingClassDetails = true;
-      var ontologyAcronym = getLastFragmentOfUri(selection.source);
-      $q.all({
-        info: controlledTermDataService.getVsCollectionById(ontologyAcronym),
-        vs  : controlledTermDataService.getValueSetTree(selection['@id'], ontologyAcronym),
-      }).then(function (values) {
-        values.tree = values.vs.children;
-        delete values.vs.children;
-        delete values.vs.hasChildren;
         $scope.currentOntology = values;
         $scope.searchPreloader = false;
         $scope.isLoadingClassDetails = false;

@@ -51,7 +51,8 @@ define([
 
       // nextPage is the one-based page to ask for next, or 0 when there is none; pageSize is the limit asked
       // for. Both are worked out from the paging envelope: the limit and offset the page was served at, and
-      // a next link when there is more to read.
+      // a next link when there is more to read. A search sent by POST has no links, so its total says
+      // whether there is more.
       var cache = service.autocompleteResultsCache[field_id][query];
       cache.paging = cache.paging || {};
       cache.paging[field_type] = cache.paging[field_type] || {};
@@ -62,10 +63,12 @@ define([
 
       if (response.request && response.request.limit > 0) {
         var limit = response.request.limit;
-        var page = Math.floor((response.currentOffset || 0) / limit) + 1;
+        var offset = response.currentOffset || 0;
+        var page = Math.floor(offset / limit) + 1;
+        var more = response.paging ? response.paging.next : offset + limit < response.totalCount;
         cache.paging[field_type][source_uri] = {
           pageSize: limit,
-          nextPage: response.paging && response.paging.next ? page + 1 : 0
+          nextPage: more ? page + 1 : 0
         };
       }
     };
@@ -166,8 +169,6 @@ define([
     service.getSourceFieldNameFromResult = function (result) {
       if ('ontology' in result) {
         return 'ontology';
-      } else if ('vsCollection' in result) {
-        return 'vsCollection';
       } else {
         return 'source'
       }
@@ -260,8 +261,8 @@ define([
 
             let size = service.getSize(id, query, 'Value', valueSet.uri);
             var promise =
-                controlledTermDataService.autocompleteValueSetClasses(query, valueSet.vsCollection,
-                    valueSet.uri, page, size).then(function (childResponse) {
+                controlledTermDataService.autocompleteValueSet(query, valueSet, page, size).then(
+                    function (childResponse) {
                   service.processAutocompleteClassResults(id, query, 'Value', valueSet.uri, childResponse);
                 });
             promises.push(promise);

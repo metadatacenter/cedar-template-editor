@@ -142,8 +142,7 @@ define([
                   source      : found['source'],
                   acronym     : found['source'],
                   type        : found['type'],
-                  id          : found['id'],
-                  vsCollection: found['vsCollection']
+                  id          : found['id']
                 });
               }
 
@@ -227,8 +226,7 @@ define([
                       acronym     : found['source'],
                       termUri     : found['@id'],
                       type        : found['type'],
-                      id          : found['id'],
-                      vsCollection: found['vsCollection']
+                      id          : found['id']
                     });
                   }
 

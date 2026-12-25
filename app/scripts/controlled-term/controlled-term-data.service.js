@@ -12,60 +12,41 @@ define([
 
     var ontologiesCache = {};
     var ontologyTermCounts = {};    // acronym -> promise of a count, so each ontology is asked for once
-    var valueSetsCollectionsCache = {};
-    var valueSetsCache = {};
 
-    // The ontology and value-set caches load once per page. The load can fail — most often just
-    // after a redeploy, while the terminology server is cold and BioPortal adds seconds — and when
-    // it does the empty cache must not be latched for the life of the page. These three fields
-    // replace the old boolean `initialized`, which was set as soon as loading *began* and so
-    // recorded that an attempt had started rather than that it had produced anything: once a failed
-    // attempt set it, every later init() returned immediately and the picker stayed empty until a
-    // full page reload.
-    var loaded = false;             // true only once the caches actually populated (see init())
+    // The ontology cache loads once per page. The load can fail — most often just after a redeploy,
+    // while the terminology server is cold and BioPortal adds seconds — and when it does the empty
+    // cache must not be latched for the life of the page. These three fields replace the old boolean
+    // `initialized`, which was set as soon as loading *began* and so recorded that an attempt had
+    // started rather than that it had produced anything: once a failed attempt set it, every later
+    // init() returned immediately and the picker stayed empty until a full page reload.
+    var loaded = false;             // true only once the cache actually populated (see init())
     var initPromise = null;         // the in-flight load, so concurrent callers share one attempt
     var lastFailedAttempt = 0;      // epoch ms of the last failed load, for the retry floor
     var RETRY_INTERVAL_MS = 30000;  // do not re-attempt a failed load more often than this
 
     var service = {
-      getAllOntologies               : getAllOntologies,
-      getOntologyById                : getOntologyById,
-      getOntologyByLdId              : getOntologyByLdId,
-      getOntologyTermCount           : getOntologyTermCount,
-      getVsCollectionById            : getVsCollectionById,
-      getVsCollectionByLdId          : getVsCollectionByLdId,
-      getAllValueSetCollections      : getAllValueSetCollections,
-      getAllValuesInValueSetByValue  : getAllValuesInValueSetByValue,
-      getValueSetById                : getValueSetById,
-      getAllValueSets                : getAllValueSets,
-      getValueSetByLdId              : getValueSetByLdId,
-      getValueTree                   : getValueTree,
-      getValueSetTree                : getValueSetTree,
-      getRootClasses                 : getRootClasses,
-      getRootProperties              : getRootProperties,
-      getClassChildren               : getClassChildren,
-      getClassById                   : getClassById,
-      getPropertyChildren            : getPropertyChildren,
-      getPropertyById                : getPropertyById,
-      getClassDescendants            : getClassDescendants,
-      getClassParents                : getClassParents,
-      getClassTree                   : getClassTree,
-      getPropertyTree                : getPropertyTree,
-      getValuesInValueSet            : getValuesInValueSet,
-      getValueById                   : getValueById,
-      getValueTermById               : getValueTermById,
-      getAcronym                     : getAcronym,
-      init                           : init,
-      searchClasses                  : searchClasses,
-      searchProperties               : searchProperties,
-      searchClassesAndValues         : searchClassesAndValues,
-      searchClassesValueSetsAndValues: searchClassesValueSetsAndValues,
-      searchValueSetsAndValues       : searchValueSetsAndValues,
-      searchValueSets                : searchValueSets,
-      autocompleteOntology           : autocompleteOntology,
-      autocompleteOntologySubtree    : autocompleteOntologySubtree,
-      autocompleteValueSetClasses    : autocompleteValueSetClasses,
-      serviceId                      : 'controlledTermDataService'
+      getAllOntologies           : getAllOntologies,
+      getOntologyById            : getOntologyById,
+      getOntologyByLdId          : getOntologyByLdId,
+      getOntologyTermCount       : getOntologyTermCount,
+      getRootClasses             : getRootClasses,
+      getRootProperties          : getRootProperties,
+      getClassChildren           : getClassChildren,
+      getClassById               : getClassById,
+      getPropertyChildren        : getPropertyChildren,
+      getPropertyById            : getPropertyById,
+      getClassDescendants        : getClassDescendants,
+      getClassParents            : getClassParents,
+      getClassTree               : getClassTree,
+      getPropertyTree            : getPropertyTree,
+      getAcronym                 : getAcronym,
+      init                       : init,
+      searchClasses              : searchClasses,
+      searchProperties           : searchProperties,
+      autocompleteOntology       : autocompleteOntology,
+      autocompleteOntologySubtree: autocompleteOntologySubtree,
+      autocompleteValueSet       : autocompleteValueSet,
+      serviceId                  : 'controlledTermDataService'
     };
 
     return service;
@@ -79,7 +60,7 @@ define([
         return $q.when(true);
       }
       // A load is already running: share it instead of starting a second. init() is called from
-      // all ten getters, so without this guard a first paint would fire several parallel loads.
+      // every getter, so without this guard a first paint would fire several parallel loads.
       if (initPromise) {
         return initPromise;
       }
@@ -89,18 +70,12 @@ define([
         return $q.when(false);
       }
 
-      initPromise = $q.all([
-        initOntologiesCache(),
-        initValueSetsCollectionsCache(),
-        initValueSetsCache()
-      ]).finally(function () {
+      initPromise = initOntologiesCache().finally(function () {
         // Success cannot be read from the promises: AuthorizedBackendService.doCall routes failures
         // to its error callback and resolves, and handleServerError returns the error rather than
-        // rethrowing, so $q.all resolves even on a total failure. The usable signal is whether the
+        // rethrowing, so the load resolves even when it failed. The usable signal is whether the
         // ontologies cache ended up with entries — the same condition that otherwise produces the
-        // empty "Add ontologies" box. Keying on the ontologies cache means a partial load (ontologies
-        // succeed, value sets fail) counts as loaded and is not retried; that matches the symptom
-        // this addresses and keeps the retry narrow.
+        // empty "Add ontologies" box.
         loaded = !isEmptyObject(ontologiesCache);
         lastFailedAttempt = loaded ? 0 : Date.now();
         initPromise = null;
@@ -131,7 +106,7 @@ define([
     }
 
     /**
-     * Initialize caches
+     * Initialize cache
      */
     function initOntologiesCache() {
       // Get ontologies
@@ -155,39 +130,6 @@ define([
       );
     }
 
-    function initValueSetsCollectionsCache() {
-      // Get vs collections
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueSetsCollections(),
-          function (response) {
-            var vscs = response.data;
-            angular.forEach(vscs, function (vsc) {
-              vsc.fullName = vsc.name + ' (' + vsc.id + ')';
-              valueSetsCollectionsCache[vsc.id] = vsc;
-            });
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function initValueSetsCache() {
-      // Get value sets
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueSetsCache(),
-          function (response) {
-            var valueSets = response.data;
-            angular.forEach(valueSets, function (element) {
-              valueSetsCache[element['@id']] = element;
-            });
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
     /**
      * Service methods
      */
@@ -199,24 +141,6 @@ define([
         ontologies.push(ontologiesCache[key]);
       }
       return ontologies;
-    }
-
-    function getAllValueSetCollections() {
-      init();
-      var valueSetCollections = [];
-      for (var key in valueSetsCollectionsCache) {
-        valueSetCollections.push(valueSetsCollectionsCache[key]);
-      }
-      return valueSetCollections;
-    }
-
-    function getAllValueSets() {
-      init();
-      var valueSets = [];
-      for (var key in valueSetsCache) {
-        valueSets.push(valueSetsCache[key]);
-      }
-      return valueSets;
     }
 
     function getOntologyById(ontologyId) {
@@ -254,30 +178,6 @@ define([
       var cleanLdId = ontologyLdId.replace(/\/$/, "");
       var ontologyId = cleanLdId.substr(cleanLdId.lastIndexOf('/') + 1);
       return getOntologyById(ontologyId);
-    }
-
-    function getValueSetById(vsId) {
-      init();
-      return valueSetsCache[vsId];
-    }
-
-    function getValueSetByLdId(vsLdId) {
-      init();
-      var vsId = vsLdId.substr(vsLdId.lastIndexOf('/') + 1);
-      return getValueSetById(vsId);
-    }
-
-    function getVsCollectionById(vscId) {
-      init();
-      return valueSetsCollectionsCache[vscId];
-    }
-
-    function getVsCollectionByLdId(vscLdId) {
-      init();
-      if (!vscLdId) return undefined;
-      var cleanLdId = vscLdId.replace(/\/$/, "");
-      var vscId = cleanLdId.substr(cleanLdId.lastIndexOf('/') + 1);
-      return getVsCollectionById(vscId);
     }
 
     function getRootClasses(ontology) {
@@ -319,32 +219,6 @@ define([
       );
     }
 
-    function getValueTree(vsId, vsCollection) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueTree(vsId, vsCollection),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function getValueSetTree(valueId, vsCollection) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueSetTree(valueId, vsCollection),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
     // The rows of a listing read a page at a time, up to maxRows. The server serves at most 500 rows a page,
     // and these listings were read as one page of up to 1000 before it did.
     function collectPages(request, maxRows) {
@@ -370,19 +244,6 @@ define([
         );
       };
       return read(request);
-    }
-
-    function getAllValuesInValueSetByValue(valueId, vsCollection) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getAllValuesInValueSetByValue(valueId, vsCollection),
-          function (response) {
-            return response.data.collection;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
     }
 
     function getClassChildren(acronym, classId) {
@@ -412,32 +273,6 @@ define([
       init();
       return AuthorizedBackendService.doCall(
           ControlledTermHttpService.getPropertyById(acronym, propertyId),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function getValueById(acronym, valueId) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueById(acronym, valueId),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function getValueTermById(acronym, valueSetId, valueId) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueTermById(acronym, valueSetId, valueId),
           function (response) {
             return response.data;
           },
@@ -486,11 +321,6 @@ define([
       );
     }
 
-    function getValuesInValueSet(vsCollection, vsId, page, size) {
-      init();
-      return collectPages(ControlledTermHttpService.getValuesInValueSet(vsCollection, vsId, page, size), 1000);
-    }
-
     function getAcronym(result) {
       var ontologyUri = '';
       if (result.type === 'Ontology' || result.type === 'OntologyClass') {
@@ -500,9 +330,6 @@ define([
         else {
           ontologyUri = result.source;
         }
-      }
-      else if (result.type === 'ValueSet' || result.type === 'Value') {
-        ontologyUri = result.vsCollection;
       }
       return ontologyUri.substr(ontologyUri.lastIndexOf('/') + 1);
     }
@@ -524,58 +351,6 @@ define([
       init();
       return AuthorizedBackendService.doCall(
           ControlledTermHttpService.searchClasses(query, sources, size),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function searchClassesAndValues(query, sources, size) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.searchClassesAndValues(query, sources, size),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function searchClassesValueSetsAndValues(query, sources, size) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.searchClassesValueSetsAndValues(query, sources, size),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function searchValueSetsAndValues(query, sources, size) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.searchValueSetsAndValues(query, sources, size),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function searchValueSets(query, sources, size) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.searchValueSets(query, sources, size),
           function (response) {
             return response.data;
           },
@@ -611,12 +386,10 @@ define([
       );
     }
 
-    function autocompleteValueSetClasses(query, vsCollection, vsId, page, size) {
+    function autocompleteValueSet(query, valueSet, page, size) {
       init();
-      var acronym = vsCollection.substr(vsCollection.lastIndexOf('/') + 1);
-      // use descendants
       return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValuesInValueSet(acronym, vsId, page, size),
+          ControlledTermHttpService.autocompleteValueSet(query, valueSet, page, size),
           function (response) {
             return response.data;
           },

@@ -288,14 +288,6 @@ define([
       return this.controlledTerm() + "/ontologies/" + this.encodeURIComponent(acronym);
     };
 
-    service.getValueSetsCollections = function () {
-      return this.controlledTerm() + "/vs-collections";
-    };
-
-    service.getValueSetsCache = function () {
-      return this.controlledTerm() + "/value-sets";
-    };
-
     service.getRootClasses = function (ontology) {
       return this.controlledTerm() + "/ontologies/" + ontology + "/classes/roots";
     };
@@ -306,23 +298,6 @@ define([
 
     service.getClassById = function (acronym, classId) {
       return this.controlledTerm() + '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(classId);
-    };
-
-    service.getValueTree = function (vsId, vsCollection) {
-      return this.controlledTerm() + '/vs-collections/' + vsCollection + '/values/' + this.encodeURIComponent(vsId)
-          + "/tree";
-    };
-
-    service.getValueSetTree = function (valueId, vsCollection) {
-      return this.controlledTerm() + '/vs-collections/' + vsCollection + '/value-sets/' + this.encodeURIComponent(
-              valueId)
-          + "/tree";
-    };
-
-    service.getAllValuesInValueSetByValue = function (valueId, vsCollection, page, size) {
-      console.log('getAllValuesInValueSetByValue');
-      return this.controlledTerm() + '/vs-collections/' + vsCollection + '/values/' + this.encodeURIComponent(valueId)
-          + "/all-values?" + paging(page, size, 50);
     };
 
     service.getClassChildren = function (acronym, classId, page, size) {
@@ -346,14 +321,6 @@ define([
       return this.controlledTerm() + '/ontologies/' + acronym + '/properties/' + this.encodeURIComponent(propertyId);
     };
 
-    service.getValueTermById = function (acronym, valueSetId, valueId) {
-      return this.controlledTerm() + '/vs-collections/' + acronym + '/values/' + this.encodeURIComponent(valueId);
-    };
-
-    service.getValueById = function (acronym, valueId) {
-      return this.controlledTerm() + '/vs-collections/' + acronym + '/values/' + this.encodeURIComponent(valueId);
-    };
-
     service.getClassParents = function (acronym, classId) {
       return this.controlledTerm() + '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(classId)
           + '/parents?include=hasChildren,prefLabel';
@@ -367,14 +334,6 @@ define([
     service.getPropertyTree = function (acronym, propertyId) {
       return this.controlledTerm() + '/ontologies/' + acronym + '/properties/' + this.encodeURIComponent(
           propertyId) + '/tree';
-    };
-
-    // Note: BioPortal does not support returning value set values in alphabetical order, so the data service reads
-    // up to 1000 values, in pages of 500, to avoid having UI issues in CDEs associated to large value sets.
-    // See https://github.com/metadatacenter/cedar-project/issues/1110
-    service.getValuesInValueSet = function (vsCollection, vsId, page, size) {
-      return this.controlledTerm() + '/vs-collections/' + vsCollection + '/value-sets/' + this.encodeURIComponent(vsId)
-          + "/values?" + paging(page, size, 500);
     };
 
     service.searchClasses = function (query, sources, size, page) {
@@ -395,40 +354,8 @@ define([
       return url;
     };
 
-    service.searchClassesAndValues = function (query, sources, size, page) {
-      let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query)
-          + "&scope=classes,values&" + paging(page, size, 50);
-      if (sources) {
-        url += "&sources=" + sources;
-      }
-      return url;
-    };
-
-    service.searchClassesValueSetsAndValues = function (query, sources, size, page) {
-      let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query) +
-          "&scope=all&" + paging(page, size, 50);
-      if (sources) {
-        url += "&sources=" + sources;
-      }
-      return url;
-    };
-
-    service.searchValueSetsAndValues = function (query, sources, size, page) {
-      let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query) +
-          "&scope=value_sets,values&" + paging(page, size, 50);
-      if (sources) {
-        url += "&sources=" + sources;
-      }
-      return url;
-    };
-
-    service.searchValueSets = function (query, sources, size, page) {
-      let url = this.controlledTerm() + "/search?q=" + this.encodeURIComponent(query) +
-          "&scope=value_sets&" + paging(page, size, 50);
-      if (sources) {
-        url += "&sources=" + sources;
-      }
-      return url;
+    service.integratedSearch = function () {
+      return this.controlledTerm() + "/integrated-search";
     };
 
     service.autocompleteOntology = function (query, acronym, page, size) {
