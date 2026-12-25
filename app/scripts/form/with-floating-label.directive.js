@@ -15,13 +15,17 @@ define([
     return {
       restrict: 'A',
       link    : function ($scope, $element, attrs) {
-        var template = '<div class="floating-label">' + attrs.placeholder + '</div>';
+        var label = angular.element('<div class="floating-label"></div>');
+        label.text(attrs.placeholder || '');
 
         //append floating label template
-        $element.after(template);
+        $element.after(label);
 
-        //remove placeholder after set by Angular binding
-        attrs.$observe('placeholder', function () {
+        // The placeholder can change after the label is drawn. A translated one holds its key until
+        // the translations arrive, so the label follows it.
+        attrs.$observe('placeholder', function (placeholder) {
+          label.text(placeholder || '');
+          //remove placeholder after set by Angular binding
           $element.removeAttr('placeholder');
         });
 

@@ -15,7 +15,6 @@ define([
     '$timeout',
     'controlledTermDataService',
     'controlledTermService',
-    'provisionalClassService',
     'DataManipulationService'
   ];
 
@@ -23,9 +22,10 @@ define([
    * Controller for the functionality of adding controlled terms to fields and elements.
    */
   function controlledTermDirectiveController($element, $http, $q, $rootScope, $scope, $timeout,
-                                             controlledTermDataService, controlledTermService, provisionalClassService,
+                                             controlledTermDataService, controlledTermService,
                                              DataManipulationService) {
     var vm = this;
+    var stagedOntologyTermCount = null;   // promise of the staged ontology's count, while it is being asked for
 
 
     vm.setInitialFieldConstraints = setInitialFieldConstraints;
@@ -256,7 +256,7 @@ define([
       }
 
       if (!alreadyAdded && constraint) {
-        if (constraint.label === '' && !constraint.provisionalClass) {
+        if (constraint.label === '') {
           var i = vm.stagedOntologyClassValueConstraints.indexOf(constraint);
           constraint.label = vm.stagedOntologyClassValueConstraintData[i].label;
         }
@@ -300,7 +300,10 @@ define([
           }
         }
         if (!alreadyAdded) {
-          vm.valueConstraint.ontologies.push(angular.copy(constraint));
+          var added = angular.copy(constraint);
+          vm.valueConstraint.ontologies.push(added);
+          // The author can add the ontology before its count arrives.
+          recordTermCount(added, stagedOntologyTermCount);
         }
       }
       vm.stagedOntologyValueConstraints = [];
@@ -416,13 +419,31 @@ define([
         // the meta-schema would read as a quantity.
         var ontologyTermCount = DataManipulationService.termCountOrUnknown(
             vm.currentOntology.info.details && vm.currentOntology.info.details.numberOfClasses);
+        stagedOntologyTermCount = null;
         if (ontologyTermCount !== undefined) {
           ontologyConstraint.numTerms = ontologyTermCount;
+        } else if (!ontologyConstraint.sourceSystem || ontologyConstraint.sourceSystem === 'bioportal') {
+          stagedOntologyTermCount = controlledTermDataService.getOntologyTermCount(ontologyConstraint.acronym);
+          recordTermCount(ontologyConstraint, stagedOntologyTermCount);
         }
         vm.stagedOntologyValueConstraints.push(ontologyConstraint);
       }
 
       vm.stageValueConstraintAction = "add_ontology";
+    }
+
+    /**
+     * Records a count on a constraint once it is known, and nothing when it is not.
+     */
+    function recordTermCount(constraint, termCount) {
+      if (constraint.numTerms === undefined && termCount) {
+        termCount.then(function (answer) {
+          var count = DataManipulationService.termCountOrUnknown(answer);
+          if (count !== undefined) {
+            constraint.numTerms = count;
+          }
+        });
+      }
     }
 
     /**
@@ -609,13 +630,6 @@ define([
     });
 
     $scope.$on(
-        'cedar.templateEditor.controlledTerm.provisionalClassController.provisionalClassSaved',
-        function (event, args) {
-          addClass(args.class, args.ontology);
-        }
-    );
-
-    $scope.$on(
         'cedar.templateEditor.controlledTerm.propertyCreated',
         function (event, args) {
           if (vm.filterSelection === 'properties') {
@@ -631,38 +645,6 @@ define([
         }
     );
 
-
-    $scope.$on(
-        'cedar.templateEditor.controlledTerm.provisionalClassController.provisionalClassSavedAsOntologyValueConstraint',
-        function (event, args) {
-          var constraint = {
-            'uri'      : args.class['@id'],
-            'prefLabel': args.class.prefLabel,
-            'type'     : 'OntologyClass',
-            'label'    : args.class.prefLabel,
-            'source'   : args.ontology.details.ontology.acronym,
-          };
-          addOntologyClassToValueConstraint(constraint);
-        }
-    );
-
-    $scope.$on(
-        'cedar.templateEditor.controlledTerm.provisionalClassController.provisionalValueSetSavedAsValueSetValueConstraint',
-        function (event, args) {
-          // The number of values the value set holds, up to the 1000 the data service reads.
-          provisionalClassService.getValueSetValues(args.valueSet['@id']).then(function (values) {
-            var numChildren = (values || []).length;
-            var constraint = {
-              'numChildren' : numChildren,
-              'name'        : args.valueSet.prefLabel,
-              'vsCollection': args.valueSet.vsCollection,
-              'uri'         : args.valueSet['@id'],
-            };
-            vm.valueConstraint.valueSets.push(constraint);
-            assignValueConstraintToField();
-          });
-        }
-    );
 
     $scope.$watch("field", function (newValue, oldValue) {
       var i, classId, acronym, properties;

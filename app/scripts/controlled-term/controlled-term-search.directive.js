@@ -1,11 +1,10 @@
 'use strict';
 
 define([
-      'angular',
-      'cedar/template-editor/controlled-term/provisional-class.controller'
+      'angular'
     ], function (angular) {
       angular.module('cedar.templateEditor.controlledTerm.controlledTermSearchDirective',
-          ['ngTagsInput', 'uiSwitch', 'cedar.templateEditor.controlledTerm.provisionalClassController'])
+          ['ngTagsInput'])
           .directive('controlledTermSearch', controlledTermSearchDirective);
 
       controlledTermSearchDirective.$inject = ["StringUtilsService"];
@@ -22,8 +21,6 @@ define([
 
           vm.action = 'search'; // Possible actions: search, create
           vm.allOntologies = [];
-          vm.isCreatingValue = true;
-          vm.isCreatingValueSet = false;
           vm.isLoadingOntologyDetails = false;
           vm.loadingOntologies = false;
           vm.ontologiesFound = [];
@@ -69,8 +66,6 @@ define([
           vm.startSearch = startSearch;
           vm.switchToCreate = switchToCreate;
           vm.switchToSearch = switchToSearch;
-          vm.switchToCreateValue = switchToCreateValue;
-          vm.switchToCreateValueSet = switchToCreateValueSet;
           vm.endSearch = endSearch;
           vm.getLabels = getLabels;
 
@@ -87,7 +82,7 @@ define([
 
           function search(event) {
             var select = null;
-            reset(true, true, true, true, true);
+            reset(true, true, true, true);
             if (isEmptySearchQuery() === false) {
               vm.showEmptyQueryMsg = false;
               var searchProperties = false;
@@ -232,7 +227,7 @@ define([
           }
 
           function changeSearchScope() {
-            reset(true, true, true, true, true);
+            reset(true, true, true, true);
             if (isSearchingOntologies()) {
               loadOntologies(vm.searchQuery);
             }
@@ -246,14 +241,9 @@ define([
            */
 
 
-          function reset(keepSearchScope, keepCreationMode, keepSearchQuery, keepOntologies, keepSelectedOntologies) {
+          function reset(keepSearchScope, keepSearchQuery, keepOntologies, keepSelectedOntologies) {
             if (!keepSearchScope) {
               vm.searchOptionsVisible = false;
-            }
-            if (!keepCreationMode) {
-              vm.isCreatingValue = true;
-              vm.isCreatingValueSet = false;
-              // Note that we don't want to re-initialize vm.isCreatingMappings to false here because its value is passed to the directive
             }
             if (!keepSearchQuery) {
               vm.searchQuery = '';
@@ -303,27 +293,29 @@ define([
           }
 
           function isSearching() {
-            return (vm.action === 'search');
+            return !isCreating();
           }
 
           function isSearchingClasses() {
-            return (vm.action === 'search' && vm.searchScope === 'classes');
+            return (isSearching() && vm.searchScope === 'classes');
           }
 
           function isSearchingOntologies() {
-            return (vm.action === 'search' && vm.searchScope === 'ontologies');
+            return (isSearching() && vm.searchScope === 'ontologies');
           }
 
           function isSearchingValueSets() {
-            return (vm.action === 'search' && vm.searchScope === 'value-sets');
+            return (isSearching() && vm.searchScope === 'value-sets');
           }
 
           function isSearchingProperties() {
-            return (vm.action === 'search' && vm.searchScope === 'properties');
+            return (isSearching() && vm.searchScope === 'properties');
           }
 
+          // Only a property can be entered by hand. The mode outlives the dialog, so the dialog for a
+          // field's values, opened next, would otherwise have nothing to show.
           function isCreating() {
-            return (vm.action === 'create');
+            return (vm.action === 'create' && isFieldPropertiesMode());
           }
 
           function isEmptySearchQuery() {
@@ -485,25 +477,15 @@ define([
           }
 
           function switchToCreate(mode) {
-            reset(false, false, false, false, true);
+            reset(false, false, false, true);
             vm.action = 'create';
             vm.searchScope = mode;
           }
 
           function switchToSearch(mode) {
-            reset(false, false, false, false, true);
+            reset(false, false, false, true);
             vm.action = 'search';
             vm.searchScope = mode;
-          }
-
-          function switchToCreateValue() {
-            vm.isCreatingValue = true;
-            vm.isCreatingValueSet = false;
-          }
-
-          function switchToCreateValueSet() {
-            vm.isCreatingValue = false;
-            vm.isCreatingValueSet = true;
           }
 
           /* This function is passed as a callback down through class tree and child tree directives */
@@ -565,7 +547,7 @@ define([
                   search();
                 }
                 else if (isSearchingOntologies()) {
-                  reset(true, true, true, true, true);
+                  reset(true, true, true, true);
                   loadOntologies(vm.searchQuery);
                 }
               });
@@ -641,8 +623,6 @@ define([
             resetCallback        : '=',
             addCallback          : '=',
             isLoadingClassDetails: '=',
-            isCreatingMappings   : '=',
-            isCreatingVs         : '=',
             treeVisible          : '=',
             modalId              : '=',
             searchScope          : '='

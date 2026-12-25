@@ -11,6 +11,7 @@ define([
   function controlledTermDataService(UIMessageService, ControlledTermHttpService, AuthorizedBackendService, $translate, $q) {
 
     var ontologiesCache = {};
+    var ontologyTermCounts = {};    // acronym -> promise of a count, so each ontology is asked for once
     var valueSetsCollectionsCache = {};
     var valueSetsCache = {};
 
@@ -27,23 +28,19 @@ define([
     var RETRY_INTERVAL_MS = 30000;  // do not re-attempt a failed load more often than this
 
     var service = {
-      initValueSetsCache             : initValueSetsCache,
       getAllOntologies               : getAllOntologies,
       getOntologyById                : getOntologyById,
       getOntologyByLdId              : getOntologyByLdId,
+      getOntologyTermCount           : getOntologyTermCount,
       getVsCollectionById            : getVsCollectionById,
       getVsCollectionByLdId          : getVsCollectionByLdId,
       getAllValueSetCollections      : getAllValueSetCollections,
       getAllValuesInValueSetByValue  : getAllValuesInValueSetByValue,
-      createValueSet                 : createValueSet,
       getValueSetById                : getValueSetById,
-      getNotCachedValueSetById       : getNotCachedValueSetById,
       getAllValueSets                : getAllValueSets,
       getValueSetByLdId              : getValueSetByLdId,
-      createValue                    : createValue,
       getValueTree                   : getValueTree,
       getValueSetTree                : getValueSetTree,
-      createClass                    : createClass,
       getRootClasses                 : getRootClasses,
       getRootProperties              : getRootProperties,
       getClassChildren               : getClassChildren,
@@ -213,32 +210,6 @@ define([
       return valueSetCollections;
     }
 
-    function createValueSet(valueSet) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.createValueSet(valueSet),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function getNotCachedValueSetById(vsId) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueSetById(vsId),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
     function getAllValueSets() {
       init();
       var valueSets = [];
@@ -251,6 +222,30 @@ define([
     function getOntologyById(ontologyId) {
       init();
       return ontologiesCache[ontologyId];
+    }
+
+    /**
+     * How many terms an ontology holds, or undefined when the terminology server does not know.
+     *
+     * The ontology list carries no counts, because gathering them would cost several requests for
+     * every ontology in it. The count is therefore asked for one ontology at a time. It only informs
+     * the author, so a failure is not reported and the next call asks again.
+     */
+    function getOntologyTermCount(acronym) {
+      if (!ontologyTermCounts[acronym]) {
+        ontologyTermCounts[acronym] = AuthorizedBackendService.doCall(
+            ControlledTermHttpService.getOntology(acronym),
+            function (response) {
+              var details = response.data && response.data.details;
+              return details ? details.numberOfClasses : undefined;
+            },
+            function () {
+              delete ontologyTermCounts[acronym];
+              return undefined;
+            }
+        );
+      }
+      return ontologyTermCounts[acronym];
     }
 
     function getOntologyByLdId(ontologyLdId) {
@@ -285,19 +280,6 @@ define([
       return getVsCollectionById(vscId);
     }
 
-    function createClass(newClass) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.createClass(newClass),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
     function getRootClasses(ontology) {
       init();
       return AuthorizedBackendService.doCall(
@@ -328,19 +310,6 @@ define([
       init();
       return AuthorizedBackendService.doCall(
           ControlledTermHttpService.getClassById(acronym, classId),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function createValue(vsId, value) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.createValue(vsId, value),
           function (response) {
             return response.data;
           },

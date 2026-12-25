@@ -3769,14 +3769,6 @@ section.dashboard-elements {
   background-color: @brand-primary-hover;
 }
 
-.create-value-set-widget-actions {
-  padding-left: 230px;
-}
-
-.create-value-actions {
-  padding-bottom: 20px;
-}
-
 .help-icon {
   color: rgba(51, 51, 51, 0.24);
   margin-left: 10px;
@@ -4285,230 +4277,8 @@ p.instructions {
   }
 }
 
-.create-mapping-actions {
-  margin: 30px auto;
-}
-
 .add-ontology-class {
   padding: 20px auto 40px 60px;
-
-  .mappings-toggle {
-    margin: 20px auto;
-    text-align: center;
-
-    .mappings-label-enabled {
-      display: inline-block;
-      vertical-align: middle;
-    }
-
-    .mappings-label-disabled {
-      display: inline-block;
-      vertical-align: middle;
-      color: @gray3;
-    }
-
-    .mappings-switch {
-      padding-top: 6px;
-      display: inline-block;
-      vertical-align: middle;
-      margin-left: 6px;
-      .switch {
-        height: 20px;
-        width: 40px;
-        background-color: @white;
-        border-color: @white;
-
-        small {
-          background-color: @brand-primary;
-          border-color: @brand-primary;
-          height: 20px;
-          width: 20px;
-        }
-      }
-
-      .switch.checked {
-        background-color: @brand-primary;
-        border-color: @brand-primary;
-        small {
-          background-color: @white;
-          border-color: @white;
-        }
-      }
-    }
-  }
-
-  div.mapping-description {
-    width: 100%;
-    margin: 20px auto;
-    text-align: center;
-    vertical-align: middle;
-
-    .mapping-subject, .mapping-object {
-      vertical-align: middle;
-      padding: auto;
-      margin: auto;
-      line-height: normal;
-      display: inline-block;
-      border: 2px solid @brand-primary;
-      width: 200px;
-      height: 50px;
-      -moz-border-radius: ~"100px / 25px";
-      -webkit-border-radius: ~"100px / 25px";
-      border-radius: ~"100px / 25px";
-      background-color: @brand-primary-disabled;
-
-      .mapping-label {
-        width: 200px;
-        height: 50px;
-        vertical-align: middle;
-        display: table-cell;
-      }
-
-    }
-
-    .mapping-predicate {
-      margin-left: -6px;
-      vertical-align: middle;
-      border: 1px solid @brand-primary;
-      width: 220px;
-      display: inline-block;
-
-      .mapping-predicate-label {
-        position: absolute;
-        margin-left: 62px;
-        margin-top: -22px;
-      }
-
-    }
-
-    .mapping-predicate-arrow {
-      margin-left: -10px;
-      vertical-align: middle;
-      display: inline-block;
-      width: 0;
-      height: 0;
-      border: 6px solid transparent;
-      border-bottom: 6px solid transparent;
-      border-left: 12px solid @brand-primary;
-    }
-
-    .mapping-object {
-      margin-left: -12px;
-    }
-
-  }
-
-  div.mapping-tools {
-    text-align: center;
-    width: 100%;
-  }
-
-  div.create-class-select {
-    width: 280px;
-    margin: auto;
-  }
-
-  div.relation-type-select {
-    text-align: center;
-  }
-
-  div.map-existing-classes {
-    border: 1px solid @gray3;
-    padding: 20px;
-    margin-bottom: 10px;
-    background-color: @gray2;
-
-    .mappings-instructions {
-      margin-top: 30px;
-    }
-
-    select.select-mapping-type {
-      width: 50%;
-      display: inline-block;
-      padding-right: 20px;
-    }
-
-    button.btn-create-mapping {
-      margin-top: 10px;
-    }
-
-  }
-
-  p.mapping-header, p.add-values-header {
-    margin-top: 20px;
-    text-transform: uppercase;
-    text-align: center;
-    font-weight: bold;
-    color: @brand-primary;
-  }
-
-  p.mapping-representation-header {
-    margin-top: 30px;
-    text-align: center;
-    font-weight: bold;
-    color: @brand-primary;
-  }
-
-  div.add-values-to-value-set {
-    border: 1px solid @gray3;
-    padding: 20px;
-    margin-bottom: 10px;
-    background-color: @gray2;
-
-    .add-values-instructions {
-      margin-top: 30px;
-    }
-
-    button.btn-add-values {
-      margin-top: 10px;
-    }
-
-    .no-values-msg {
-      text-align: center;
-      font-style: italic;
-      color: @gray;
-    }
-
-  }
-
-  .provisional-class-mappings, .vs-values {
-    text-align: center;
-    margin: auto;
-    width: 80%;
-
-    .no-mappings-msg, .no-values-msg {
-      font-style: italic;
-      color: @gray;
-    }
-
-    .mapping-delete, .value-delete {
-
-      font-size: 1.4em;
-      color: @gray;
-      margin: 0px auto;
-      padding: 0px;
-
-      &:hover {
-        color: @brand-primary;
-      }
-    }
-
-    table {
-      text-align: left;
-      thead {
-        font-weight: bold;
-        background-color: @brand-secondary;
-        color: @brand-primary;
-      }
-
-      tbody {
-        background-color: white;
-        tr, td {
-          vertical-align: middle;
-        }
-      }
-    }
-  }
 }
 
 .options-wrapper {
@@ -5563,26 +5333,6 @@ p.instructions {
   }
 }
 
-.is-creating-class, .is-creating-value-set {
-  .field-create-class {
-    width: 100%;
-    transition: width 1s ease-in-out;
-  }
-
-  .field-ontologies, .field-search {
-    display: none;
-  }
-
-  .values-create-class {
-    width: 100%;
-    transition: width 1s ease-in-out;
-  }
-
-  .values-browse, .values-search {
-    display: none;
-  }
-}
-
 .values-search {
   display: block;
   float: left;
@@ -5615,14 +5365,6 @@ p.instructions {
     text-align: left;
     background: #FFF;
   }
-}
-
-.field-create-class, .values-create-class {
-  display: block;
-  float: left;
-  padding-left: 20px;
-  width: 33%;
-  overflow: hidden;
 }
 
 .inline-block {
@@ -9750,6 +9492,11 @@ table.message {
 .required {
   color: red;
   font-size: 12px;
+}
+
+// The shared icon rule colors every icon from this property, so the marker names its own.
+i.fa.fa-asterisk.required {
+  --cedar-icon-color: red;
 }
 
 .color-active {

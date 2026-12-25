@@ -284,16 +284,12 @@ define([
       return this.controlledTerm() + "/ontologies";
     };
 
+    service.getOntology = function (acronym) {
+      return this.controlledTerm() + "/ontologies/" + this.encodeURIComponent(acronym);
+    };
+
     service.getValueSetsCollections = function () {
       return this.controlledTerm() + "/vs-collections";
-    };
-
-    service.createValueSet = function () {
-      return this.controlledTerm() + '/vs-collections/CEDARVS/value-sets';
-    };
-
-    service.getValueSetById = function (vsId) {
-      return this.controlledTerm() + '/vs-collections/CEDARVS/value-sets/' + this.encodeURIComponent(vsId);
     };
 
     service.getValueSetsCache = function () {
@@ -308,16 +304,8 @@ define([
       return this.controlledTerm() + "/ontologies/" + ontology + "/properties/roots";
     };
 
-    service.createClass = function () {
-      return this.controlledTerm() + '/ontologies/CEDARPC/classes';
-    };
-
     service.getClassById = function (acronym, classId) {
       return this.controlledTerm() + '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(classId);
-    };
-
-    service.createValue = function (vsId) {
-      return this.controlledTerm() + '/vs-collections/CEDARVS/value-sets/' + this.encodeURIComponent(vsId) + '/values';
     };
 
     service.getValueTree = function (vsId, vsCollection) {

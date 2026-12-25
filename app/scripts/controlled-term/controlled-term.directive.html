@@ -14,8 +14,6 @@
         advanced="ctdc.options.advanced"
         selected-class="ctdc.selectedClass"
         is-loading-class-details="ctdc.isLoadingClassDetails"
-        is-creating-mappings="false"
-        is-creating-vs="false"
         tree-visible="ctdc.treeVisible"
         modal-id="ctdc.modalId"
         search-scope="ctdc.searchScope">
@@ -147,10 +145,10 @@
               </tr>
               <tr>
                 <th translate>GENERIC.NumberTerms</th>
-                <td ng-if="ctdc.stagedOntologyValueConstraints[0].metricsAvailable">
+                <td ng-if="ctdc.stagedOntologyValueConstraints[0].numTerms !== undefined">
                   {{ctdc.stagedOntologyValueConstraints[0].numTerms | number}}
                 </td>
-                <td ng-if="!ctdc.stagedOntologyValueConstraints[0].metricsAvailable" translate>GENERIC.NA</td>
+                <td ng-if="ctdc.stagedOntologyValueConstraints[0].numTerms === undefined" translate>GENERIC.NA</td>
               </tr>
             </table>
           </div>

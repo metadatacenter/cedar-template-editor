@@ -18,6 +18,10 @@ define([
       return HttpBuilderService.get(UrlService.getOntologies());
     };
 
+    service.getOntology = function (acronym) {
+      return HttpBuilderService.get(UrlService.getOntology(acronym));
+    };
+
     service.getValueSetsCollections = function () {
       return HttpBuilderService.get(UrlService.getValueSetsCollections());
     };
@@ -34,24 +38,8 @@ define([
       return HttpBuilderService.get(UrlService.getRootProperties(ontology));
     };
 
-    service.createClass = function(newClass) {
-      return HttpBuilderService.post(UrlService.createClass(), angular.toJson(newClass));
-    };
-
     service.getClassById = function (acronym, classId) {
       return HttpBuilderService.get(UrlService.getClassById(acronym, classId));
-    };
-
-    service.createValue = function(vsId, value) {
-      return HttpBuilderService.post(UrlService.createValue(vsId), angular.toJson(value));
-    };
-
-    service.createValueSet = function(valueSet) {
-      return HttpBuilderService.post(UrlService.createValueSet(), angular.toJson(valueSet));
-    };
-
-    service.getValueSetById = function (vsId) {
-      return HttpBuilderService.get(UrlService.getValueSetById(vsId));
     };
 
     service.getValueTree = function (vsId, vsCollection) {
