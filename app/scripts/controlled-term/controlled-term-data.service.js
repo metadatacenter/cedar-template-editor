@@ -28,7 +28,6 @@ define([
     var RETRY_INTERVAL_MS = 30000;  // do not re-attempt a failed load more often than this
 
     var service = {
-      initValueSetsCache             : initValueSetsCache,
       getAllOntologies               : getAllOntologies,
       getOntologyById                : getOntologyById,
       getOntologyByLdId              : getOntologyByLdId,
@@ -37,12 +36,9 @@ define([
       getVsCollectionByLdId          : getVsCollectionByLdId,
       getAllValueSetCollections      : getAllValueSetCollections,
       getAllValuesInValueSetByValue  : getAllValuesInValueSetByValue,
-      createValueSet                 : createValueSet,
       getValueSetById                : getValueSetById,
-      getNotCachedValueSetById       : getNotCachedValueSetById,
       getAllValueSets                : getAllValueSets,
       getValueSetByLdId              : getValueSetByLdId,
-      createValue                    : createValue,
       getValueTree                   : getValueTree,
       getValueSetTree                : getValueSetTree,
       createClass                    : createClass,
@@ -215,32 +211,6 @@ define([
       return valueSetCollections;
     }
 
-    function createValueSet(valueSet) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.createValueSet(valueSet),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function getNotCachedValueSetById(vsId) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.getValueSetById(vsId),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
     function getAllValueSets() {
       init();
       var valueSets = [];
@@ -354,19 +324,6 @@ define([
       init();
       return AuthorizedBackendService.doCall(
           ControlledTermHttpService.getClassById(acronym, classId),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function createValue(vsId, value) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.createValue(vsId, value),
           function (response) {
             return response.data;
           },

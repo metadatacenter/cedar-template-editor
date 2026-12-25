@@ -11,36 +11,22 @@ define([
   function provisionalClassController($q, $scope, $timeout, provisionalClassService, controlledTermDataService, controlledTermService) {
     var vm = this;
 
-    vm.addValueToValueSet = addValueToValueSet;
     vm.createProvisionalClassMapping = createProvisionalClassMapping;
     vm.deleteProvisionalClassMapping = deleteProvisionalClassMapping;
-    vm.deleteProvisionalValueSetValue = deleteProvisionalValueSetValue;
     vm.isMappingExistingClasses = false;
     vm.isValid = isValid;
     vm.provisionalClass = {};
     vm.provisionalClassOntology = { details: { ontology: { name: 'Cedar Provisional Classes', acronym: 'CEDARPC' } } };
     vm.provisionalClassMappings = [];
-    vm.provisionalValueSetOntology = { details: { ontology: { name: 'Cedar Provisional Value Sets', acronym: 'CEDARVS' } } };
-    vm.provisionalValueSetValues = [];
     vm.saveAsFieldItem = saveAsFieldItem;
     vm.saveAsOntologyClassValueConstraint = saveAsOntologyClassValueConstraint;
-    vm.saveAsValueSetConstraint = saveAsValueSetConstraint;
     vm.searchMode = null;
     vm.startOverInner = startOverInner;
     vm.startOver = startOver;
-    vm.showCreateVsLoader = false;
 
     /**
      * Scope functions.
      */
-
-    function addValueToValueSet(targetClass) {
-      vm.provisionalValueSetValues.push(targetClass);
-      // hack to reset inner picker
-      $timeout(function() {
-        $('div.add-values-to-value-set button.btn-start-over').click();
-      });
-    }
 
     function createProvisionalClassMapping(mappingType, targetClass, targetOntology) {
       vm.provisionalClassMappings.push({
@@ -52,10 +38,6 @@ define([
       $timeout(function() {
         $('div.map-existing-classes button.btn-start-over').click();
       });
-    }
-
-    function deleteProvisionalValueSetValue(index) {
-      vm.provisionalValueSetValues.splice(index, 1);
     }
 
     function deleteProvisionalClassMapping(index) {
@@ -88,25 +70,6 @@ define([
               ontology: vm.provisionalClassOntology
             }
         );
-      });
-    }
-
-    function saveAsValueSetConstraint(provisionalValueSet, provisionalValueSetValues) {
-      vm.showCreateVsLoader = true;
-      provisionalClassService.saveValueSet(provisionalValueSet, provisionalValueSetValues).then(function(newValueSet) {
-        // Reload value sets cache
-        controlledTermDataService.initValueSetsCache();
-        // hack to add prefLabel
-        if (newValueSet.label) {
-          newValueSet.prefLabel = newValueSet.label;
-        }
-        $scope.$emit(
-          'cedar.templateEditor.controlledTerm.provisionalClassController.provisionalValueSetSavedAsValueSetValueConstraint', {
-            valueSet: newValueSet,
-            ontology: vm.provisionalValueSetOntology
-          }
-        );
-        vm.showCreateVsLoader = false;
       });
     }
 

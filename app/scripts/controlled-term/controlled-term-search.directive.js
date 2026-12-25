@@ -22,8 +22,6 @@ define([
 
           vm.action = 'search'; // Possible actions: search, create
           vm.allOntologies = [];
-          vm.isCreatingValue = true;
-          vm.isCreatingValueSet = false;
           vm.isLoadingOntologyDetails = false;
           vm.loadingOntologies = false;
           vm.ontologiesFound = [];
@@ -69,8 +67,6 @@ define([
           vm.startSearch = startSearch;
           vm.switchToCreate = switchToCreate;
           vm.switchToSearch = switchToSearch;
-          vm.switchToCreateValue = switchToCreateValue;
-          vm.switchToCreateValueSet = switchToCreateValueSet;
           vm.endSearch = endSearch;
           vm.getLabels = getLabels;
 
@@ -87,7 +83,7 @@ define([
 
           function search(event) {
             var select = null;
-            reset(true, true, true, true, true);
+            reset(true, true, true, true);
             if (isEmptySearchQuery() === false) {
               vm.showEmptyQueryMsg = false;
               var searchProperties = false;
@@ -232,7 +228,7 @@ define([
           }
 
           function changeSearchScope() {
-            reset(true, true, true, true, true);
+            reset(true, true, true, true);
             if (isSearchingOntologies()) {
               loadOntologies(vm.searchQuery);
             }
@@ -246,15 +242,11 @@ define([
            */
 
 
-          function reset(keepSearchScope, keepCreationMode, keepSearchQuery, keepOntologies, keepSelectedOntologies) {
+          function reset(keepSearchScope, keepSearchQuery, keepOntologies, keepSelectedOntologies) {
             if (!keepSearchScope) {
               vm.searchOptionsVisible = false;
             }
-            if (!keepCreationMode) {
-              vm.isCreatingValue = true;
-              vm.isCreatingValueSet = false;
-              // Note that we don't want to re-initialize vm.isCreatingMappings to false here because its value is passed to the directive
-            }
+            // vm.isCreatingMappings is not re-initialized here because its value is passed to the directive
             if (!keepSearchQuery) {
               vm.searchQuery = '';
             }
@@ -485,25 +477,15 @@ define([
           }
 
           function switchToCreate(mode) {
-            reset(false, false, false, false, true);
+            reset(false, false, false, true);
             vm.action = 'create';
             vm.searchScope = mode;
           }
 
           function switchToSearch(mode) {
-            reset(false, false, false, false, true);
+            reset(false, false, false, true);
             vm.action = 'search';
             vm.searchScope = mode;
-          }
-
-          function switchToCreateValue() {
-            vm.isCreatingValue = true;
-            vm.isCreatingValueSet = false;
-          }
-
-          function switchToCreateValueSet() {
-            vm.isCreatingValue = false;
-            vm.isCreatingValueSet = true;
           }
 
           /* This function is passed as a callback down through class tree and child tree directives */
@@ -565,7 +547,7 @@ define([
                   search();
                 }
                 else if (isSearchingOntologies()) {
-                  reset(true, true, true, true, true);
+                  reset(true, true, true, true);
                   loadOntologies(vm.searchQuery);
                 }
               });
@@ -642,7 +624,6 @@ define([
             addCallback          : '=',
             isLoadingClassDetails: '=',
             isCreatingMappings   : '=',
-            isCreatingVs         : '=',
             treeVisible          : '=',
             modalId              : '=',
             searchScope          : '='

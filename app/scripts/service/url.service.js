@@ -292,14 +292,6 @@ define([
       return this.controlledTerm() + "/vs-collections";
     };
 
-    service.createValueSet = function () {
-      return this.controlledTerm() + '/vs-collections/CEDARVS/value-sets';
-    };
-
-    service.getValueSetById = function (vsId) {
-      return this.controlledTerm() + '/vs-collections/CEDARVS/value-sets/' + this.encodeURIComponent(vsId);
-    };
-
     service.getValueSetsCache = function () {
       return this.controlledTerm() + "/value-sets";
     };
@@ -318,10 +310,6 @@ define([
 
     service.getClassById = function (acronym, classId) {
       return this.controlledTerm() + '/ontologies/' + acronym + '/classes/' + this.encodeURIComponent(classId);
-    };
-
-    service.createValue = function (vsId) {
-      return this.controlledTerm() + '/vs-collections/CEDARVS/value-sets/' + this.encodeURIComponent(vsId) + '/values';
     };
 
     service.getValueTree = function (vsId, vsCollection) {

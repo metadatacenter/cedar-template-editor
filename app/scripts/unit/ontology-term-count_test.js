@@ -97,7 +97,6 @@ define([
             getOntologyTermCount: function (acronym) { asked.push(acronym); return count.promise; }
           },
           controlledTermService: {},
-          provisionalClassService: {},
           DataManipulationService: {
             getId: function () { return 'tmp-1'; },
             initializeSchema: angular.noop,

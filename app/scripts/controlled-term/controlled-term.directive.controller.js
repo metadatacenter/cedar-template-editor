@@ -15,7 +15,6 @@ define([
     '$timeout',
     'controlledTermDataService',
     'controlledTermService',
-    'provisionalClassService',
     'DataManipulationService'
   ];
 
@@ -23,7 +22,7 @@ define([
    * Controller for the functionality of adding controlled terms to fields and elements.
    */
   function controlledTermDirectiveController($element, $http, $q, $rootScope, $scope, $timeout,
-                                             controlledTermDataService, controlledTermService, provisionalClassService,
+                                             controlledTermDataService, controlledTermService,
                                              DataManipulationService) {
     var vm = this;
     var stagedOntologyTermCount = null;   // promise of the staged ontology's count, while it is being asked for
@@ -665,24 +664,6 @@ define([
             'source'   : args.ontology.details.ontology.acronym,
           };
           addOntologyClassToValueConstraint(constraint);
-        }
-    );
-
-    $scope.$on(
-        'cedar.templateEditor.controlledTerm.provisionalClassController.provisionalValueSetSavedAsValueSetValueConstraint',
-        function (event, args) {
-          // The number of values the value set holds, up to the 1000 the data service reads.
-          provisionalClassService.getValueSetValues(args.valueSet['@id']).then(function (values) {
-            var numChildren = (values || []).length;
-            var constraint = {
-              'numChildren' : numChildren,
-              'name'        : args.valueSet.prefLabel,
-              'vsCollection': args.valueSet.vsCollection,
-              'uri'         : args.valueSet['@id'],
-            };
-            vm.valueConstraint.valueSets.push(constraint);
-            assignValueConstraintToField();
-          });
         }
     );
 

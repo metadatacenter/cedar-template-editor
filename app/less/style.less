@@ -3769,14 +3769,6 @@ section.dashboard-elements {
   background-color: @brand-primary-hover;
 }
 
-.create-value-set-widget-actions {
-  padding-left: 230px;
-}
-
-.create-value-actions {
-  padding-bottom: 20px;
-}
-
 .help-icon {
   color: rgba(51, 51, 51, 0.24);
   margin-left: 10px;
@@ -4434,7 +4426,7 @@ p.instructions {
 
   }
 
-  p.mapping-header, p.add-values-header {
+  p.mapping-header {
     margin-top: 20px;
     text-transform: uppercase;
     text-align: center;
@@ -4449,39 +4441,17 @@ p.instructions {
     color: @brand-primary;
   }
 
-  div.add-values-to-value-set {
-    border: 1px solid @gray3;
-    padding: 20px;
-    margin-bottom: 10px;
-    background-color: @gray2;
-
-    .add-values-instructions {
-      margin-top: 30px;
-    }
-
-    button.btn-add-values {
-      margin-top: 10px;
-    }
-
-    .no-values-msg {
-      text-align: center;
-      font-style: italic;
-      color: @gray;
-    }
-
-  }
-
-  .provisional-class-mappings, .vs-values {
+  .provisional-class-mappings {
     text-align: center;
     margin: auto;
     width: 80%;
 
-    .no-mappings-msg, .no-values-msg {
+    .no-mappings-msg {
       font-style: italic;
       color: @gray;
     }
 
-    .mapping-delete, .value-delete {
+    .mapping-delete {
 
       font-size: 1.4em;
       color: @gray;
@@ -5563,7 +5533,7 @@ p.instructions {
   }
 }
 
-.is-creating-class, .is-creating-value-set {
+.is-creating-class {
   .field-create-class {
     width: 100%;
     transition: width 1s ease-in-out;
