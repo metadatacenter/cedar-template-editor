@@ -423,6 +423,7 @@ a.share {
   button:hover {
     background-color: #61a2c2;
     color: @white;
+    --cedar-icon-color: @white;
     transition: background-color 0.3s ease-in 0.1s;
   }
 }
@@ -1281,6 +1282,7 @@ a.share {
 
         .cell.icon {
           background: @white;
+          --cedar-icon-color: initial;
 
           i {
             &.field {
@@ -1489,6 +1491,7 @@ a.share {
 
         .cell.icon {
           background: @white;
+          --cedar-icon-color: initial;
 
           i {
             &.field {
@@ -6839,6 +6842,7 @@ table.apiKey {
 
                 .cell.icon {
                   background: @white;
+                  --cedar-icon-color: initial;
 
                   i {
                     &.field {
@@ -8121,6 +8125,7 @@ table.apiKey {
 
     .cell.icon {
       background: transparent;
+      --cedar-icon-color: initial;
 
       i {
         &.field {
@@ -8921,7 +8926,7 @@ table.apiKey {
       background: @white;
       border-color: lighten(@pf-danger, 30%);
       color: @pf-danger;
-      &:hover:not([disabled]) { background: @pf-danger; color: @white; border-color: @pf-danger; }
+      &:hover:not([disabled]) { background: @pf-danger; color: @white; border-color: @pf-danger; --cedar-icon-color: @white; }
     }
   }
 
@@ -9018,6 +9023,7 @@ table.apiKey {
     gap: 6px;
     background: #24403b; // solid so horizontally-scrolled code passes cleanly behind it
     color: #dfeae8;
+    --cedar-icon-color: currentColor;
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 6px;
     padding: 4px 10px;
@@ -9036,10 +9042,11 @@ table.apiKey {
     position: static;
     background: @white;
     color: @secondary-text;
+    --cedar-icon-color: initial;
     border: 1px solid @pf-border;
     flex: 0 0 auto;
     &:hover { background: @white; border-color: @pf-accent; color: @pf-accent; }
-    &.is-copied { background: @button-ok; border-color: @button-ok; color: @white; }
+    &.is-copied { background: @button-ok; border-color: @button-ok; color: @white; --cedar-icon-color: @white; }
   }
 
   // ---- API Keys card extras ----
@@ -9475,6 +9482,8 @@ div.resource-icon {
       margin: 0px;
       padding: 0px;
       border-radius: 50%;
+      // The shared icon rule colors every icon from this property. The type colors below need a white icon.
+      --cedar-icon-color: @white;
 
       &.field {
         background-color: @field-color;
@@ -9507,6 +9516,7 @@ div.resource-icon {
   &.deselected {
     .cell {
       &.icon {
+        --cedar-icon-color: initial;
         &.field {
           background-color: @white;
           i {
