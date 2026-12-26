@@ -93,7 +93,6 @@
     "AddElement": "Add Element",
     "AddField": "Add Field",
     "UploadFiles": "Upload files",
-    "Report": "Report",
     "Clear": "Clear",
     "Done": "Done",
     "SaveTemplate": "Save Template",
@@ -261,9 +260,6 @@
     "instance": "Metadata"
   },
   "SERVER": {
-    "IMPEX": {
-      "error": "There was an error while importing the files!<br /><br />VIEW TECHNICAL DETAILS!"
-    },
     "CATEGORY": {
       "loadTree": {
         "error": "There was an error while loading the categories!<br /><br />VIEW TECHNICAL DETAILS!"

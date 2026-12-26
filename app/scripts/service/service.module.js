@@ -38,7 +38,6 @@ define([
   'cedar/template-editor/service/local-storage.service',
   'cedar/template-editor/service/temporal-editor-field.service',
   'cedar/template-editor/service/question-text.service',
-  'cedar/template-editor/service/import.service',
   'cedar/template-editor/service/inclusion.service',
   'cedar/template-editor/service/cee-config.service',
   'cedar/template-editor/service/cee-dirty-tracker.service'
@@ -80,7 +79,6 @@ define([
     'cedar.templateEditor.service.localStorageService',
     'cedar.templateEditor.service.temporalEditorFieldService',
     'cedar.templateEditor.service.questionTextService',
-    'cedar.templateEditor.service.importService',
     'cedar.templateEditor.service.inclusionService',
     'cedar.templateEditor.service.ceeConfigService',
     'cedar.templateEditor.service.ceeDirtyTrackerService'

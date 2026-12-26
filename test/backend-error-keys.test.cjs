@@ -6,7 +6,7 @@ const scripts = path.join(__dirname, '../app/scripts');
 const locale = JSON.parse(fs.readFileSync(path.join(__dirname, '../app/resources/i18n/locale-en.json'), 'utf8'));
 
 // The error toast shows the translation of the key it is given, and the key itself when the key has
-// none, so a misspelled key reaches the user as text such as "IMPEX.error".
+// none, so a misspelled key reaches the user as text such as "CATEGORY.loadTree.error".
 function translation(key) {
   return key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), locale);
 }

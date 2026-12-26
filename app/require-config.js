@@ -16,8 +16,6 @@ require.config({
     'cedar/template-editor': 'scripts',
 
     'ckeditor': 'bower_components/ng-ckeditor/libs/ckeditor/ckeditor',
-    'ngFlow'  : 'bower_components/ng-flow/dist/ng-flow',
-    'flow'    : 'bower_components/flow.js/dist/flow',
 
     'CedarValidationPolicy': 'third_party_components/cedar-model-typescript-library/policy.umd',
     'CedarModelTypescriptLibrary': 'third_party_components/cedar-model-typescript-library/index.umd',
@@ -43,8 +41,6 @@ require.config({
     'lib/angular-toasty/dist/angular-toasty.min'                                         : ['angular'],
     'lib/angular-ui-select/dist/select.min'                                              : ['angular'],
     'lib/angular-ui-sortable/sortable.min'                                               : ['angular'],
-    'ngFlow'                                                                             : ['angular', 'flow'],
-    'flow'                                                                               : ['angular'],
     'moment'                                                                             : {
       'exports': 'moment'
     },
@@ -90,9 +86,8 @@ require([
     function continueWithAngularApp() {
       require([
         'angular',
-        'app',
-        'ngFlow'
-      ], function (angular, app, ngFlow) {
+        'app'
+      ], function (angular, app) {
         angular.bootstrap(document, ['cedar.templateEditor']);
 
         // Set the ng-app class for Angular Protractor tests

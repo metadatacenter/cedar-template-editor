@@ -25,8 +25,6 @@
                      ng-href="/elements/create?folderId={{dc.currentFolderId | encodeURIComponent}}">Element</a></li>
               <li><a id="button-create-template"
                      ng-href="/templates/create?folderId={{dc.currentFolderId | encodeURIComponent}}">Template</a></li>
-              <li class="divider"></li>
-              <li><a id="button-import" ng-click="dc.showImportModal()">Import</a></li>
             </ul>
           </div>
         </div>
@@ -1069,14 +1067,3 @@
   </cedar-share-modal>
 </section>
 
-<!-- import modal -->
-<section>
-  <cedar-import-modal cedar-modal-show
-                      modal-visible="dc.importModalVisible"
-                      import-folder-id="dc.currentFolderId"
-                      refresh-workspace="dc.refreshWorkspace"
-                      class="modal fade"
-                      id="import-modal" tabindex="-1" role="dialog" aria-labelledby="importModalHeader"
-                      data-keyboard="true" data-backdrop="static">
-  </cedar-import-modal>
-</section>

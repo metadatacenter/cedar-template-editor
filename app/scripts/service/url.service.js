@@ -17,7 +17,6 @@ define([
     let schemaService = null;
     let groupService = null;
     let messagingService = null;
-    let impexService = null;
     // Callers ask for a one-based page of a given size; the terminology server pages by limit and offset.
     const paging = function (page, size, defaultSize) {
       const p = page > 0 ? page : 1;
@@ -36,7 +35,6 @@ define([
       schemaService = config.schemaRestAPI;
       groupService = config.groupRestAPI;
       messagingService = config.messagingRestAPI;
-      impexService = config.impexRestAPI;
     };
 
 
@@ -270,14 +268,6 @@ define([
 
     service.messagingMarkAllMessagesAsRead = function () {
       return this.messagingBase() + '/command/mark-all-as-read';
-    };
-
-    service.importCadsrForms = function (folderId) {
-      return impexService + '/command/import-cadsr-forms?folderId=' + folderId;
-    };
-
-    service.importCadsrFormsStatus = function (uploadId) {
-      return impexService + '/command/import-cadsr-forms-status?uploadId=' + uploadId;
     };
 
     service.getOntologies = function () {

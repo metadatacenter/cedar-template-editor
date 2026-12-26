@@ -6112,7 +6112,7 @@ table.apiKey {
   overscroll-behavior: contain;
 }
 
-#rename-modal, #publish-modal, #new-folder-modal, #move-modal, #copy-modal, #share-modal, #terms-modal, #import-modal {
+#rename-modal, #publish-modal, #new-folder-modal, #move-modal, #copy-modal, #share-modal, #terms-modal {
 
   i.fa-globe {
     color: @published;
@@ -7040,71 +7040,6 @@ table.apiKey {
         }
         a, a:hover {
           color: @brand-primary;;
-        }
-      }
-    }
-  }
-}
-
-#import-modal {
-  @media (max-width: @screen-sm-min) {
-    .modal-content {
-      width: calc(~"100% - 10px");
-      max-width: calc(~"100% - 10px");
-    }
-  }
-  .modal-dialog {
-    max-width: 600px;
-    .modal-content {
-      max-width: 600px;
-      margin: 0 auto;
-      .modal-body {
-        max-height: 350px;
-        overflow: hidden;
-
-        .fileUpload {
-          padding-top: 20px;
-          .clear-item {
-            padding-left: 0px;
-            color: #aaa;
-            button {
-              background: transparent;
-              padding-top: 0;
-            }
-          }
-        }
-
-        .nested-tabs {
-          margin-top: 12px;
-        }
-
-        .nested-tabs .uib-tab a {
-          border-style: solid;
-          border-bottom-style: solid;
-          border-bottom-width: 1px;
-          color: @primary-text;
-          font-weight: normal;
-          padding: 2px 10px;
-        }
-
-        .nested-tabs .uib-tab.active a {
-          font-weight: bold;
-        }
-
-        .nested-tabs .report {
-          font-family: Arial, Helvetica, sans-serif;
-          font-size: 0.9em;
-          white-space: pre-line;
-          border-left-style: solid;
-          border-left-width: 1px;
-          border-right-style: solid;
-          border-right-width: 1px;
-          border-color: @gray-lighter;
-          padding: 20px;
-          padding-bottom: 160px;
-          height: 300px;
-          max-height: 300px;
-          overflow-y: auto;
         }
       }
     }
