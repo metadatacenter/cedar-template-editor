@@ -203,6 +203,7 @@
     "MadeOpen": "Made Open",
     "MadeNotOpen": "Made Not Open",
     "Categories": "Categories",
+    "NoCategories": "This artifact is not in any category.",
     "Loading": "Loading",
     "LoadingResources": "Loading resources ...",
     "LoadingMoreResources": "Loading more resources ...",
