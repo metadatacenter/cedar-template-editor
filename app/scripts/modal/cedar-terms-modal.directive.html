@@ -30,8 +30,8 @@
       </div>
 
         <ul class="list">
-          <li ng-repeat="item in terms.list track by $index" class="item"  term-uri="{{item['termUri']}}" id="{{item['id']}}">
-            <div class="flex flex-left term-row" term-uri="{{item['termUri']}}" id="{{item['id']}}">
+          <li ng-repeat="item in terms.list track by $index" class="item"  term-uri="{{item['termUri']}}">
+            <div class="flex flex-left term-row" term-uri="{{item['termUri']}}" id="{{terms.encode(item['termUri'])}}">
 
               <div class="index" >{{$index + 1}}</div>
 
@@ -41,7 +41,7 @@
                   tooltip-animation="true"
                   tooltip-placement="bottom"
                   data-toggle="tooltip"
-                  tooltip-enable="terms.isOverflow(item.id,'title')">{{item.label}}</div>
+                  tooltip-enable="terms.isOverflow(item['termUri'],'title')">{{item.label}}</div>
 
               <div class="value ellipsis"  uib-tooltip="{{item.notation}}"
                   tooltip-append-to-body="true"
@@ -49,7 +49,7 @@
                   tooltip-animation="true"
                   tooltip-placement="bottom"
                   data-toggle="tooltip"
-                  tooltip-enable="terms.isOverflow(item['@id'],'skos:notation')">{{item.notation}}</div>
+                  tooltip-enable="terms.isOverflow(item['termUri'],'value')">{{item.notation}}</div>
 
               <div class="source ellipsis"  uib-tooltip='{{item.acronym}}'
                   tooltip-append-to-body="true"
@@ -57,10 +57,10 @@
                   tooltip-animation="true"
                   tooltip-placement="bottom"
                   data-toggle="tooltip"
-                  tooltip-enable="terms.isOverflow(item['@id'],'acronym')">{{item.acronym}}</div>
+                  tooltip-enable="terms.isOverflow(item['termUri'],'source')">{{item.acronym}}</div>
 
               <div class="tools flex flex-right" >
-                <div class="delete-row" ng-click="terms.delete($index)"><i class="fa fa-times-circle"></i></div>
+                <div ng-if="!terms.isBound()" class="delete-row" ng-click="terms.delete($index)"><i class="fa fa-times-circle"></i></div>
               </div>
             </div>
             <hr />
@@ -72,7 +72,7 @@
     <div class="modal-footer actions">
 
       <div class="clear-save">
-        <button type="button" ng-disabled="terms.incomplete()" ng-click="terms.doSave()"
+        <button type="button" ng-disabled="terms.isBound()" ng-click="terms.doSave()"
             data-dismiss="modal" aria-label="Done"
             class="btn btn-save confirm" translate>GENERIC.Save
         </button>

@@ -8,7 +8,7 @@ define(['app', 'angular'], function (app) {
    * remove them and keeps the rest as stored.
    */
   describe('Existing value rules:', function () {
-    var $rootScope, $compile, $controller, $templateCache, DataManipulationService, field;
+    var $rootScope, $compile, $controller, $templateCache, DataManipulationService, StringUtilsService, field;
 
     var epa = {
       uri: 'https://metadatacenter.org/terminology/value-sets/epa-pfas/both', name: 'PFAS in drinking water',
@@ -26,12 +26,13 @@ define(['app', 'angular'], function (app) {
     beforeEach(module('cedar.templateEditor.service.dataManipulationService'));
 
     beforeEach(inject(function (_$rootScope_, _$compile_, _$controller_, _$templateCache_, $httpBackend,
-                                _DataManipulationService_, UrlService) {
+                                _DataManipulationService_, _StringUtilsService_, UrlService) {
       $rootScope = _$rootScope_;
       $compile = _$compile_;
       $controller = _$controller_;
       $templateCache = _$templateCache_;
       DataManipulationService = _DataManipulationService_;
+      StringUtilsService = _StringUtilsService_;
       httpData.init($httpBackend);
       httpData.getFile('resources/i18n/locale-en.json');
       httpData.getUrl(UrlService.base(), 'messaging', '/messages/summary');
@@ -57,7 +58,8 @@ define(['app', 'angular'], function (app) {
         scope.field = field;
         scope.isTabActive = function (tab) { return tab === 'values'; };
         scope.canAddTerms = function () { return true; };
-        scope.getShortId = angular.identity;
+        scope.getShortId = StringUtilsService.getShortId;
+        scope.getAnswerSource = StringUtilsService.getAnswerSource;
         ['deleteFieldAddedClass', 'deleteFieldAddedValueSet'].forEach(function (name) {
           scope[name] = function (rule) { DataManipulationService[name](rule, field); };
         });
@@ -79,10 +81,47 @@ define(['app', 'angular'], function (app) {
 
       it('shows the EPA list and each answer', function () {
         expect(rows().map(cells)).toEqual([
-          ['Male', 'Ontology Class', 'CADSR-VS', answers[0].uri, '1'],
-          ['Female', 'Ontology Class', 'CADSR-VS', answers[1].uri, '1'],
-          ['PFAS in drinking water', 'Value Set', 'EPA-PFAS', epa.uri, '29']
+          ['Male', 'Value', 'CADSR-VS', '0', '1'],
+          ['Female', 'Value', 'CADSR-VS', '1', '1'],
+          ['PFAS in drinking water', 'Value Set', 'EPA-PFAS', 'both', '29']
         ]);
+      });
+
+      it('shows a term picked from an ontology as an ontology class', function () {
+        field._valueConstraints.classes = [{
+          uri: 'http://purl.obolibrary.org/obo/DOID_1909', prefLabel: 'melanoma', label: 'melanoma',
+          type: 'OntologyClass', source: 'DOID'
+        }];
+        expect(cells(rows()[0])).toEqual(['melanoma', 'Ontology Class', 'DOID', 'DOID_1909', '1']);
+      });
+
+      describe('for a CDE', function () {
+        beforeEach(function () {
+          field._valueConstraintRef = {id: 'https://repo.metadatacenter.org/value-constraints/v', version: '1.1.0'};
+          field._valueConstraints.valueSets = [];
+          field._valueConstraints.classes = ['Alive', 'Lost%20to%20follow-up'].map(function (code) {
+            return {
+              uri: 'https://repo.metadatacenter.org/cadsr/value-domains/2015151/codes/' + code, type: 'Value',
+              source: 'LOCAL', prefLabel: decodeURIComponent(code).toUpperCase(), label: code
+            };
+          });
+        });
+
+        it('shows each answer with its caDSR value and no source', function () {
+          expect(rows().map(cells)).toEqual([
+            ['ALIVE', 'Value', '-', 'Alive', '1'],
+            ['LOST TO FOLLOW-UP', 'Value', '-', '...ost to follow-up', '1']
+          ]);
+        });
+
+        it('offers no way to delete an answer', function () {
+          field._valueConstraints.ontologies = [{name: 'DOID', acronym: 'DOID', numTerms: 1}];
+          field._valueConstraints.branches = [{name: 'disease', acronym: 'DOID', uri: 'urn:disease'}];
+          expect(rows().length).toBe(4);
+          expect(rows().filter(function (row) { return row.querySelector('.class-delete'); })).toEqual([]);
+          delete field._valueConstraintRef;
+          expect(rows().filter(function (row) { return row.querySelector('.class-delete'); }).length).toBe(4);
+        });
       });
 
       it('removes one answer and leaves the rest as stored', function () {
@@ -97,6 +136,57 @@ define(['app', 'angular'], function (app) {
         expect(rows().length).toBe(2);
         expect(field._valueConstraints.valueSets).toEqual([]);
         expect(angular.fromJson(angular.toJson(field._valueConstraints.classes))).toEqual(answers);
+      });
+    });
+
+    describe('the Arrange window', function () {
+      var element;
+
+      // Loading more rows on scroll measures the list with jQuery, which Angular does not use in these tests.
+      beforeEach(function () {
+        var key = 'scripts/modal/cedar-terms-modal.directive.html?v=karma';
+        $templateCache.put(key, $templateCache.get(key).replace('cedar-infinite-scroll', ''));
+      });
+
+      function open() {
+        element = $compile('<cedar-terms-modal modal-visible="visible"></cedar-terms-modal>')($rootScope.$new());
+        $rootScope.$digest();
+        $rootScope.$broadcast('termsModalVisible', [true, field]);
+        $rootScope.$digest();
+      }
+
+      function list() {
+        return Array.from(element[0].querySelectorAll('li .term-row')).map(function (row) {
+          return ['.title', '.value', '.source'].map(function (cell) {
+            return row.querySelector(cell).textContent.trim();
+          });
+        });
+      }
+
+      beforeEach(function () {
+        field._valueConstraints.valueSets = [];
+        field._valueConstraints.classes = [{
+          uri: 'https://repo.metadatacenter.org/cadsr/value-domains/3291781/codes/Age%20%3C%2050', type: 'Value',
+          source: 'LOCAL', prefLabel: 'AGE <50', label: 'AGE <50'
+        }];
+      });
+
+      it('shows the caDSR value of each answer of a CDE, and changes nothing', function () {
+        field._valueConstraintRef = {id: 'https://repo.metadatacenter.org/value-constraints/v', version: '1.0.0'};
+        open();
+        expect(list()).toEqual([['AGE <50', 'Age < 50', '-']]);
+        expect(element[0].querySelector('.delete-row')).toBeNull();
+        expect(element[0].querySelector('.btn-save').disabled).toBe(true);
+      });
+
+      it('still deletes an answer of a field that has its own list', function () {
+        open();
+        expect(element[0].querySelector('.btn-save').disabled).toBe(false);
+        element[0].querySelector('.delete-row').click();
+        $rootScope.$digest();
+        expect(list()).toEqual([]);
+        element[0].querySelector('.btn-save').click();
+        expect(field._valueConstraints.actions.map(function (action) { return action.action; })).toEqual(['delete']);
       });
     });
 

@@ -310,16 +310,15 @@
                   <tbody>
                   <tr ng-repeat="class in $root.schemaOf(field)._valueConstraints.classes">
                     <td>{{class.prefLabel}}</td>
-                    <td>Ontology Class</td>
-                    <td>
-                      {{class.source}}
-                    </td>
+                    <td>{{class.type === 'Value' ? 'Value' : 'Ontology Class'}}</td>
+                    <td>{{getAnswerSource(class.source)}}</td>
                     <td uib-tooltip="{{getShortId(class.uri)}}" tooltip-append-to-body="true">{{getShortId(class.uri,
                       16)}}
                     </td>
                     <td>1</td>
                     <td>
-                      <div class="class-delete" ng-click="deleteFieldAddedClass(class); $event.stopPropagation();">
+                      <div ng-if="!$root.schemaOf(field).hasOwnProperty('_valueConstraintRef')" class="class-delete"
+                          ng-click="deleteFieldAddedClass(class); $event.stopPropagation();">
                         <i class="fa fa-times-circle"></i>
                       </div>
                     </td>
@@ -347,7 +346,7 @@
                     <td>{{ontology.acronym}}</td>
                     <td>{{ontology.numTerms}}</td>
                     <td>
-                      <div class="class-delete"
+                      <div ng-if="!$root.schemaOf(field).hasOwnProperty('_valueConstraintRef')" class="class-delete"
                           ng-click="deleteFieldAddedOntology(ontology); $event.stopPropagation();">
                         <i class="fa fa-times-circle"></i>
                       </div>
@@ -363,7 +362,8 @@
                     </td>
                     <td>-</td>
                     <td>
-                      <div class="class-delete" ng-click="deleteFieldAddedBranch(branch); $event.stopPropagation();">
+                      <div ng-if="!$root.schemaOf(field).hasOwnProperty('_valueConstraintRef')" class="class-delete"
+                          ng-click="deleteFieldAddedBranch(branch); $event.stopPropagation();">
                         <i class="fa fa-times-circle"></i>
                       </div>
                     </td>
