@@ -52,7 +52,7 @@
     "sync-request": "2.2.0"
   },
   "dependencies": {
-    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261226.3357f0dc",
+    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261227.7cdc35d2",
     "cedar-embeddable-editor": "npm:@org.metadatacenter/cedar-embeddable-editor@2.0.54-dev.20261227.c71c001",
     "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.42-dev.20261227.8763338"
   }
