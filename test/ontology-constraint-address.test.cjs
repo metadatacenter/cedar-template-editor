@@ -123,17 +123,3 @@ test('autocomplete service keys address-less ontologies by iri/acronym instead o
   assert.ok(seenKeys.some(([op, k]) => op === 'page' && k === 'bioportal:OBI'));
   assert.equal(seenKeys.some(([, k]) => k === undefined), false);
 });
-
-test('cedar-terms-modal getAcronym handles missing or non-URL sourceUri without throwing', () => {
-  const dirFn = loadModule('app/scripts/modal/cedar-terms-modal.directive.js', 'directive');
-  const ddo = dirFn({}, {}, {}, {});
-  const vmInst = {};
-  const scope = {$on: () => {}, $watch: () => {}};
-  const rootScope = {$on: () => {}, $broadcast: () => {}};
-  ddo.controller.call(vmInst, () => {}, scope, rootScope, {}, {}, {}, {}, {});
-  assert.equal(vmInst.getAcronym(undefined, 'x', 'OntologyClass'), '');
-  assert.equal(vmInst.getAcronym('', 'x', 'OntologyClass'), '');
-  assert.equal(vmInst.getAcronym('bioportal:OBI', 'x', 'OntologyClass'), 'OBI');
-  assert.equal(vmInst.getAcronym('DOID', 'x', 'OntologyClass'), 'DOID');
-  assert.equal(vmInst.getAcronym('https://data.bioontology.org/ontologies/DOID', 'x', 'OntologyClass'), 'DOID');
-});

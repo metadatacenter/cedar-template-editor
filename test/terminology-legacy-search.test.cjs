@@ -1,5 +1,6 @@
-// The editor's use of GET /bioportal/search: which requests it sends and what it reads from the answers. A
-// replacement for that route has to satisfy these tests before the route is removed. Every editor module between
+// The editor's use of GET /bioportal/search, and of POST /bioportal/integrated-search for a stored value set:
+// which requests it sends and what it reads from the answers. A replacement for either route has to satisfy
+// these tests before the route is removed. Every editor module between
 // the caller and $http is the real one. The answers are synthetic and have the shape the route serializes.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
@@ -16,10 +17,13 @@ const ONTOLOGIES = [
   {id: 'NCIT', name: 'NCI Thesaurus', details: {hasSubmissions: true}},
   {id: 'REMOTE', name: 'Remote Only Ontology', details: {hasSubmissions: true}}
 ];
-const COLLECTIONS = [{id: 'CADSR-VS', name: 'caDSR Value Sets'}];
 
 const BRANCH = 'http://remote.test/onto.owl#Neoplasm';
-const VALUE_SET = 'https://cadsr.test/metadata/CADSR-VS/VD1v1';
+// A stored rule that admits one EPA list, as a template holds it.
+const EPA_LIST = {
+  uri: 'https://metadatacenter.test/value-sets/epa-pfas/both', name: 'PFAS', vsCollection: 'EPA-PFAS',
+  sourceSystem: 'epa', numTerms: 1200
+};
 
 const angular = {
   extend: Object.assign,
@@ -63,15 +67,18 @@ const search = params => ({path: '/bioportal/search', limit: '500', offset: '0',
 async function editor(answer = () => page([])) {
   const requests = [];
   const messages = [];
-  const registry = {
-    '/bioportal/ontologies': ONTOLOGIES, '/bioportal/vs-collections': COLLECTIONS, '/bioportal/value-sets': []
-  };
-  const $http = async ({method, url}) => {
+  const startup = [];
+  const $http = async ({method, url, data}) => {
     const request = parsed(url);
-    if (registry[request.path]) {
-      return {data: structuredClone(registry[request.path]), headers: () => null};
+    if (request.path === '/bioportal/ontologies') {
+      startup.push(request);
+      return {data: structuredClone(ONTOLOGIES), headers: () => null};
     }
-    assert.equal(method, 'GET');
+    // Integrated search is the one route sent a body.
+    assert.equal(method, request.path === '/bioportal/integrated-search' ? 'POST' : 'GET');
+    if (method === 'POST') {
+      request.body = plain(data);
+    }
     requests.push(request);
     return {data: await answer(request), headers: () => null};
   };
@@ -88,7 +95,7 @@ async function editor(answer = () => page([])) {
   const data = load('controlled-term/controlled-term-data.service.js', 'service', ui, http, backend, translate, $q);
   const terms = load('controlled-term/controlled-term.service.js', 'factory', $q, {}, data);
   await data.init();
-  return {requests, messages, urls, data, terms, translate};
+  return {requests, startup, messages, urls, data, terms, translate};
 }
 
 const failure = status => () => Promise.reject({status, data: null});
@@ -103,20 +110,36 @@ const page = (collection, {offset = 0, next = false} = {}) => ({
   currentOffset: offset, paging: next ? {first: 'x', next: 'x', last: 'x'} : {first: 'x', last: 'x'}
 });
 
-test('each search scope is sent with the query, sources and page it was asked for', async () => {
+test('a class search is sent with the query, sources and page it was asked for', async () => {
   const {urls} = await editor();
   const query = 'B & T cell #1+';
-  const scopes = {
-    searchClasses: 'classes',
-    searchClassesAndValues: 'classes,values',
-    searchClassesValueSetsAndValues: 'all',
-    searchValueSets: 'value_sets',
-    searchValueSetsAndValues: 'value_sets,values'
-  };
-  for (const [method, scope] of Object.entries(scopes)) {
-    assert.deepEqual(parsed(urls[method](query, 'NCIT,REMOTE', 20, 3)),
-      search({q: query, scope, sources: 'NCIT,REMOTE', limit: '20', offset: '40'}), method);
-    assert.deepEqual(parsed(urls[method](query, '', 20)), search({q: query, scope, limit: '20'}), method);
+  assert.deepEqual(parsed(urls.searchClasses(query, 'NCIT,REMOTE', 20, 3)),
+    search({q: query, scope: 'classes', sources: 'NCIT,REMOTE', limit: '20', offset: '40'}));
+  assert.deepEqual(parsed(urls.searchClasses(query, '', 20)), search({q: query, scope: 'classes', limit: '20'}));
+});
+
+test('starting up reads the ontology list, asks for nothing else and completes', async () => {
+  const {startup, requests, data} = await editor();
+  assert.deepEqual(startup, [{path: '/bioportal/ontologies'}]);
+  assert.deepEqual(requests, []);
+  assert.deepEqual(plain(data.getAllOntologies().map(ontology => ontology.id)), ['NCIT', 'REMOTE']);
+  // Loaded, so another start asks for nothing.
+  assert.equal(await data.init(), true);
+  assert.equal(startup.length, 1);
+});
+
+test('no terminology address names a value set route or a removed search scope', async () => {
+  const {urls} = await editor();
+  const built = Object.keys(urls).filter(name => typeof urls[name] === 'function' && name !== 'init').flatMap(name => {
+    try {
+      return [urls[name]('q', 'NCIT', 'https://example.org/c', 2, 2, 10)].filter(url => typeof url === 'string');
+    } catch (e) {
+      return [];
+    }
+  });
+  assert.ok(built.some(url => url.includes('/bioportal/search')));
+  for (const url of built) {
+    assert.doesNotMatch(url, /vs-collections|value-sets|scope=[^&]*value/, url);
   }
 });
 
@@ -138,11 +161,9 @@ const pickerRequests = [
   ['a field type can be limited to a remote-only source',
     {searchMode: 'field', searchScope: 'classes', selectedOntologies: [{id: 'REMOTE'}]},
     search({q: 'melanoma', scope: 'classes', sources: 'REMOTE'})],
-  ['a value constraint searches classes and values across local and remote sources',
+  ['a value constraint searches classes across local and remote sources',
     {searchMode: 'values', searchScope: 'classes', selectedOntologies: [{id: 'NCIT'}, {id: 'REMOTE'}]},
-    search({q: 'melanoma', scope: 'classes,values', sources: 'NCIT,REMOTE'})],
-  ['a value constraint searches value sets',
-    {searchMode: 'values', searchScope: 'value-sets'}, search({q: 'melanoma', scope: 'value_sets'})],
+    search({q: 'melanoma', scope: 'classes', sources: 'NCIT,REMOTE'})],
   ['a property is searched for on its own route',
     {searchMode: 'properties', searchScope: 'properties', selectedOntologies: [{id: 'REMOTE'}]},
     {path: '/bioportal/property-search', q: 'melanoma', sources: 'REMOTE', limit: '500', offset: '0'}]
@@ -157,9 +178,7 @@ test('picker: results keep the served order and show the source each came from',
   const hits = [
     hit('OntologyClass', 'http://remote.test/onto.owl#M1', 'Melanoma', ontologyUrl('REMOTE')),
     hit('OntologyClass', 'http://ncit.test/C3224', 'Melanoma', ontologyUrl('NCIT') + '/'),
-    hit('OntologyClass', 'http://unlisted.test/1', 'Acral melanoma', ontologyUrl('UNLISTED')),
-    hit('Value', 'https://cadsr.test/v1', 'Melanoma, NOS', ontologyUrl('CADSR-VS')),
-    hit('ValueSet', VALUE_SET, 'Melanoma types', ontologyUrl('CADSR-VS'))
+    hit('OntologyClass', 'http://unlisted.test/1', 'Acral melanoma', ontologyUrl('UNLISTED'))
   ];
   const {tsc} = await picker({searchMode: 'values', searchScope: 'classes'}, () => page(hits));
   assert.equal(tsc.resultsFound, true);
@@ -167,9 +186,7 @@ test('picker: results keep the served order and show the source each came from',
   assert.deepEqual(plain(tsc.searchResults.map(({prefLabel, source}) => [prefLabel, source.id, source.name])), [
     ['Melanoma', 'REMOTE', 'Remote Only Ontology'],
     ['Melanoma', 'NCIT', 'NCI Thesaurus'],
-    ['Acral melanoma', 'UNLISTED', 'UNLISTED'],
-    ['Melanoma, NOS', 'CADSR-VS', 'caDSR Value Sets'],
-    ['Melanoma types', 'CADSR-VS', 'caDSR Value Sets']
+    ['Acral melanoma', 'UNLISTED', 'UNLISTED']
   ]);
   assert.deepEqual(plain(tsc.searchResults.map(result => result.details)), hits);
 });
@@ -291,26 +308,60 @@ test('autocomplete: an empty answer is shown as no results', async () => {
   assert.deepEqual((await type('melan')).results, [{label: 'GENERIC.NoResults'}]);
 });
 
-test('autocomplete: listed classes, value sets and unfiltered lists do not use the search route', async () => {
-  const constraints = {
-    classes: [{uri: 'http://remote.test/onto.owl#M1', label: 'Melanoma', type: 'OntologyClass', source: 'REMOTE'}],
-    valueSets: [{uri: VALUE_SET, vsCollection: ontologyUrl('CADSR-VS')}]
-  };
-  const values = {
-    path: `/bioportal/vs-collections/CADSR-VS/value-sets/${encodeURIComponent(VALUE_SET)}/values`,
-    limit: '500', offset: '0'
-  };
-  const typed = await (await autocomplete(constraints)).type('melan');
-  assert.deepEqual(typed.requests, [values]);
-  assert.deepEqual(typed.results.map(result => result.label), ['Melanoma']);
+// Integrated search answers with the envelope of a POST, which has a total and no links.
+const integrated = body => ({path: '/bioportal/integrated-search', body: {
+  valueConstraints: {ontologies: [], branches: [], classes: [], valueSets: [EPA_LIST]}, limit: 500, offset: 0, ...body
+}});
+const chemical = n => hit('OntologyClass', `https://comptox.test/DTXSID${n}`, `PFAS ${n}`, 'EPA-PFAS',
+  {sourceSystem: 'epa'});
+const answered = (collection, offset, totalCount) =>
+  ({totalCount, collection, request: {limit: 500, offset}, currentOffset: offset});
 
-  const unfiltered = await autocomplete({
-    ...constraints,
+test('autocomplete: a stored EPA list is searched by the text typed and offers its answers', async () => {
+  const {type} = await autocomplete({valueSets: [EPA_LIST]}, () => answered([chemical(1), chemical(2)], 0, 2));
+  const typed = await type('pfas');
+  assert.deepEqual(typed.requests, [integrated({inputText: 'pfas'})]);
+  assert.deepEqual(typed.results.map(({label, source, sourceUri}) => [label, source, sourceUri]),
+    [['PFAS 1', 'EPA-PFAS', EPA_LIST.uri], ['PFAS 2', 'EPA-PFAS', EPA_LIST.uri]]);
+  assert.deepEqual((await type('pfas', true)).requests, [], 'everything was read');
+});
+
+test('autocomplete: a list longer than a page is read on until its total is reached', async () => {
+  const {type} = await autocomplete({valueSets: [EPA_LIST]},
+    ({body}) => answered([chemical(body.offset + 1)], body.offset, 1200));
+  assert.deepEqual((await type('pfas')).requests, [integrated({inputText: 'pfas'})]);
+  assert.deepEqual((await type('pfas', true)).requests, [integrated({inputText: 'pfas', offset: 500})]);
+  const last = await type('pfas', true);
+  assert.deepEqual(last.requests, [integrated({inputText: 'pfas', offset: 1000})]);
+  assert.deepEqual(last.results.map(({label}) => label), ['PFAS 1', 'PFAS 501', 'PFAS 1001']);
+  assert.deepEqual((await type('pfas', true)).requests, []);
+});
+
+test('autocomplete: listing a whole EPA list sends no text', async () => {
+  const {type} = await autocomplete({valueSets: [EPA_LIST]}, () => answered([chemical(1)], 0, 1));
+  const {requests, results} = await type('*');
+  assert.deepEqual(requests, [integrated()]);
+  assert.deepEqual(results.map(({label}) => label), ['PFAS 1']);
+});
+
+test('autocomplete: answers listed one by one are offered from the field, whatever their type and source', async () => {
+  const {type} = await autocomplete({classes: [
+    {uri: 'https://cadsr.test/v1', label: 'Melanoma, NOS', prefLabel: 'Melanoma, NOS', type: 'Value', source: 'CADSR-VS'},
+    {uri: 'http://remote.test/onto.owl#M1', label: 'Melanoma', type: 'OntologyClass', source: 'REMOTE'},
+    {uri: 'https://cadsr.test/v2', label: 'Other', prefLabel: 'Other', type: 'Value', source: 'CADSR-VS'}
+  ]});
+  const typed = await type('melan');
+  assert.deepEqual(typed.requests, []);
+  assert.deepEqual(typed.results.map(({label, type, source}) => [label, type, source]),
+    [['Melanoma, NOS', 'Value', 'CADSR-VS'], ['Melanoma', 'OntologyClass', 'REMOTE']]);
+});
+
+test('autocomplete: unfiltered lists do not use the search route', async () => {
+  const {type} = await autocomplete({
     ontologies: [{acronym: 'REMOTE', uri: ontologyUrl('REMOTE')}],
     branches: [{acronym: 'REMOTE', uri: BRANCH, maxDepth: 3}]
   });
-  assert.deepEqual((await unfiltered.type('*')).requests, [
-    values,
+  assert.deepEqual((await type('*')).requests, [
     {path: '/bioportal/ontologies/REMOTE/classes', limit: '500', offset: '0'},
     {path: `/bioportal/ontologies/REMOTE/classes/${encodeURIComponent(BRANCH)}/descendants`, limit: '500', offset: '0'}
   ]);

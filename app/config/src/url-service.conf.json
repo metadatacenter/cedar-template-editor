@@ -6,7 +6,6 @@
   "groupRestAPI": "groupServerUrl",
   "messagingRestAPI": "messagingServerUrl",
   "openViewBase": "openViewBaseUrl",
-  "impexRestAPI": "impexServerUrl",
   "monitoringFrontend": "monitoringFrontendUrl",
   "dataciteDOIBase": "dataciteDOIBaseUrl"
 }

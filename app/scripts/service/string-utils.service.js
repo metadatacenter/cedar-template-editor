@@ -40,15 +40,31 @@ define([
       }
     }
 
+    // The part of an identifier an author reads. A caDSR answer's is percent-encoded, as in "Lost%20to%20follow-up".
     service.getShortId = function(uri, maxLength) {
       var lastFragment = uri.substr(uri.lastIndexOf('/') + 1);
       var shortId = lastFragment.substr(lastFragment.lastIndexOf('#') + 1);
+      try {
+        shortId = decodeURIComponent(shortId);
+      } catch (error) {
+        // Not percent-encoded, so it is shown as it is.
+      }
       if (maxLength) {
         var shortened = policy.DisplayText.take(shortId, maxLength, true);
         if (shortened !== shortId) shortId = '...' + shortened;
       }
       return shortId;
     }
+
+    // An answer its own list defines, such as a caDSR permissible value, comes from no vocabulary. The list
+    // records its source as LOCAL.
+    service.isListAnswer = function (source) {
+      return source === 'LOCAL';
+    };
+
+    service.getAnswerSource = function (source) {
+      return service.isListAnswer(source) ? '-' : source;
+    };
 
     return service;
   };

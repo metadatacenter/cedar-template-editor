@@ -63,7 +63,6 @@ define([
           vm.showShareModal = showShareModal;
           vm.showRenameModal = showRenameModal;
           vm.showNewFolderModal = showNewFolderModal;
-          vm.showImportModal = showImportModal;
 
           vm.copyModalVisible = false;
           vm.moveModalVisible = false;
@@ -71,7 +70,6 @@ define([
           vm.shareModalVisible = false;
           vm.renameModalVisible = false;
           vm.newFolderModalVisible = false;
-          vm.importModalVisible = false;
 
           vm.getFacets = getFacets;
           vm.getForms = getForms;
@@ -2527,12 +2525,6 @@ define([
           function showNewFolderModal() {
             vm.newFolderModalVisible = true;
             $scope.$broadcast('newFolderModalVisible', [vm.newFolderModalVisible, vm.getFolderId()]);
-          }
-
-          // open the 'import' modal
-          function showImportModal() {
-            vm.importModalVisible = true;
-            $scope.$broadcast('importModalVisible', [vm.importModalVisible, vm.getFolderId()]);
           }
 
           vm.getFolderId = function () {

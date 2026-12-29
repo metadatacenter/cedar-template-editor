@@ -522,9 +522,8 @@ define([
          * A term count, or nothing when nobody knows it.
          *
          * The terminology layer answers `n/a` for some ontologies — GAZ among
-         * them — and a value set's count is unknown until its tree is loaded.
-         * Both used to reach the artifact as `numTerms: 0`, which is not what
-         * either meant: the meta-schema reads zero as a quantity, so a whole
+         * them. That used to reach the artifact as `numTerms: 0`, which is not
+         * what it meant: the meta-schema reads zero as a quantity, so a whole
          * ontology was recorded as holding no terms, and for a while that
          * combination could not be saved at all.
          *

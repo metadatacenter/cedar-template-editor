@@ -26,7 +26,6 @@ define([
   'lib/perfnow-polyfill/perfnow-polyfill',
   'lib/sweetalert/dist/sweetalert.min',
   'lib/ngprogress/build/ngprogress.min',
-  'flow',
 
   // cedar template editor modules
   'cedar/template-editor/core/core.module',
@@ -56,7 +55,6 @@ define([
     'angular-toasty',
     'cedar.templateEditor.deferredCkeditor',
     'ngProgress',
-    'flow',
 
     'cedar.templateEditor.core',
     'cedar.templateEditor.dashboard',
@@ -87,19 +85,7 @@ define([
           }
         };
       })
-      .config(['flowFactoryProvider', function (flowFactoryProvider) {
-        flowFactoryProvider.defaults = {
-          target: 'https://httpbin.org/post',
-          permanentErrors: [404, 500, 501],
-          testChunks:false,
-          maxChunkRetries: 1,
-          chunkRetryInterval: 5000,
-          simultaneousUploads: 4,
-          singleFile: false
-        };
-        flowFactoryProvider.on('catchAll', function (event) {
-        });
-
+      .config([function () {
         // AngularJS 1.7 removed angular.lowercase; restore it for legacy callers.
         angular.lowercase = function(text) {
           return text.toLowerCase();

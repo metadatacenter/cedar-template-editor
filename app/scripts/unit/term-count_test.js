@@ -4,9 +4,8 @@ define(['app', 'angular'], function (app) {
   /**
    * How an unknown term count is recorded, which is by not recording one.
    *
-   * The terminology layer answers `n/a` for some ontologies — GAZ among them — and
-   * a value set's count is unknown until its tree has loaded. Both used to reach
-   * the artifact as `numTerms: 0`, which is not what either meant: the meta-schema
+   * The terminology layer answers `n/a` for some ontologies — GAZ among them. That
+   * used to reach the artifact as `numTerms: 0`, which is not what it meant: the meta-schema
    * reads zero as a quantity, so a whole ontology was recorded as holding no terms.
    * For a while it could not be saved at all, because the ontologies fragment
    * required a minimum of 1 — and because field kinds are validated through a

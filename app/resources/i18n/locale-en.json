@@ -93,7 +93,6 @@
     "AddElement": "Add Element",
     "AddField": "Add Field",
     "UploadFiles": "Upload files",
-    "Report": "Report",
     "Clear": "Clear",
     "Done": "Done",
     "SaveTemplate": "Save Template",
@@ -189,16 +188,12 @@
     "clickOkToSelect": "Click OK to select {{ term }} from {{ ontology }}",
     "addSelectedTerm": "Click to add the selected term",
     "AddOntology": "Click to add all the terms from the selected ontology",
-    "AddValueSet": "Click to add all the terms from the selected value set",
     "AddDescendants": "Click to add all the descendants of the selected term",
     "Term": "Term",
     "TermId": "Term Id",
     "TermName": "Term Name",
     "Branch": "Branch",
     "Ontology": "Ontology",
-    "ValueSet": "Value Set",
-    "ValueSetId": "Value Set Id",
-    "ValueSetName": "Value Set Name",
     "Category": "Category",
     "NumberTerms": "Number Terms",
     "NA": "n/a",
@@ -208,6 +203,7 @@
     "MadeOpen": "Made Open",
     "MadeNotOpen": "Made Not Open",
     "Categories": "Categories",
+    "NoCategories": "This artifact is not in any category.",
     "Loading": "Loading",
     "LoadingResources": "Loading resources ...",
     "LoadingMoreResources": "Loading more resources ...",
@@ -265,9 +261,6 @@
     "instance": "Metadata"
   },
   "SERVER": {
-    "IMPEX": {
-      "error": "There was an error while importing the files!<br /><br />VIEW TECHNICAL DETAILS!"
-    },
     "CATEGORY": {
       "loadTree": {
         "error": "There was an error while loading the categories!<br /><br />VIEW TECHNICAL DETAILS!"

@@ -11,8 +11,6 @@ module.exports = function (config) {
       'bower_components/angular/angular.js',
       'bower_components/jquery/jquery.js',
 
-      'bower_components/flow.js/dist/flow.js',
-      'bower_components/ng-flow/dist/ng-flow.js',
 
       'scripts/keycloak/keycloak.min.js',
       'scripts/handlers/*.js',

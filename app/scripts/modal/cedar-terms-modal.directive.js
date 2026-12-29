@@ -25,11 +25,12 @@ define([
           '$uibModal',
           'CedarUser',
           "DataManipulationService",
-          "autocompleteService"
+          "autocompleteService",
+          "StringUtilsService"
         ];
 
         function cedarTermsModalController($timeout, $scope, $rootScope, $translate, $uibModal, CedarUser,
-                                           DataManipulationService, autocompleteService) {
+                                           DataManipulationService, autocompleteService, StringUtilsService) {
 
 
           var vm = this;
@@ -45,6 +46,25 @@ define([
 
           vm.encode = function (uri) {
             return encodeURI(uri).replace(/\W/gi, '')
+          };
+
+          // A bound field takes its answers from its value constraint, and the server refuses any other list.
+          vm.isBound = function () {
+            return !!vm.schema && vm.schema.hasOwnProperty('_valueConstraintRef');
+          };
+
+          vm.toRow = function (found) {
+            const definedByList = StringUtilsService.isListAnswer(found['source']);
+            return {
+              termUri  : found['@id'],
+              label    : found['label'],
+              // The identifier of an answer its own list defines ends with the answer's value.
+              notation : found['notation'] || (definedByList ? StringUtilsService.getShortId(found['@id']) : undefined),
+              sourceUri: found['sourceUri'],
+              source   : found['source'],
+              acronym  : StringUtilsService.getAnswerSource(found['source']),
+              type     : found['type']
+            };
           };
 
           // delete the entry at this index
@@ -84,25 +104,6 @@ define([
             }
           };
 
-          vm.getAcronym = function (sourceUri, id, type, found) {
-            if (!sourceUri) {
-              return '';
-            }
-            // e.g. sourceURI,  https://cadsr.nci.nih.gov/metadata/CADSR-VS/VD2015675v15
-            if (sourceUri == 'template') {
-              let arr = id ? id.split('/') : [];
-              return arr.length >= 2 ? arr[arr.length - 2] : '';
-            }
-            if (sourceUri.indexOf('/') < 0) {
-              return sourceUri.indexOf(':') >= 0 ? sourceUri.slice(sourceUri.lastIndexOf(':') + 1) : sourceUri;
-            }
-            let arr = sourceUri.split('/');
-            if ((type == 'OntologyClass' && arr[arr.length - 2] == 'ontologies') || (type == 'Value' && arr[arr.length - 2] == 'CADSR-VS')) {
-              return arr[arr.length - 1];
-            }
-            return arr[arr.length - 2];
-          };
-
           vm.applyActions = function (list, actions) {
 
             // Apply only delete actions; stored move actions are tolerated without reordering.
@@ -133,18 +134,7 @@ define([
             $q.all(promises).then(values => {
 
               for (let i = 1; i <= foundResults.length; i++) {
-                var found = foundResults[i - 1];
-                vm.fullList.push({
-                  termUri     : found['@id'],
-                  label       : found['label'],
-                  notation    : found['notation'],
-                  sourceUri   : found['sourceUri'],
-                  source      : found['source'],
-                  acronym     : found['source'],
-                  type        : found['type'],
-                  id          : found['id'],
-                  vsCollection: found['vsCollection']
-                });
+                vm.fullList.push(vm.toRow(foundResults[i - 1]));
               }
 
               // sort and apply mods
@@ -218,18 +208,7 @@ define([
                 $q.all(promises).then(values => {
 
                   for (let i = 1; i <= foundResults.length; i++) {
-                    var found = foundResults[i - 1];
-                    vm.fullList.push({
-                      label       : found['label'],
-                      notation    : found['notation'],
-                      sourceUri   : found['sourceUri'],
-                      source      : found['source'],
-                      acronym     : found['source'],
-                      termUri     : found['@id'],
-                      type        : found['type'],
-                      id          : found['id'],
-                      vsCollection: found['vsCollection']
-                    });
+                    vm.fullList.push(vm.toRow(foundResults[i - 1]));
                   }
 
                   // merge, sort and apply mods

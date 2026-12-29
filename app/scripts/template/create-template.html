@@ -68,7 +68,7 @@
           <i class="cedar-svg-controll-term collapsed" style="padding-bottom:10px"></i>
         </button>
         <div class="class-dropdown" uib-dropdown on-toggle="toggled(open)">
-          <button type="button" uib-dropdown-toggle ng-click="toggle()" aria-haspopup="true" aria-expanded="true">
+          <button type="button" data-cedar-icon-tone="inverse" uib-dropdown-toggle ng-click="toggle()" aria-haspopup="true" aria-expanded="true">
             <i class="fa fa-caret-down  inline "></i></button>
           <div uib-dropdown-menu class="class-list pull-right dropdown-menu">
             <class-list field="form" view-type="viewType"></class-list>
@@ -121,6 +121,7 @@
         <div class="additional-info-button-container">
           <button
               class="btn-additional-info"
+              data-cedar-icon-tone="inverse"
               type="button"
               ng-click="toggleAdditionalInfoPanel()"
               uib-tooltip="{{getAdditionalInfoButtonTooltip()}}">

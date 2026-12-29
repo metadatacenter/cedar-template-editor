@@ -149,6 +149,10 @@ define([
         return StringUtilsService.getShortId(uri, maxLength);
       };
 
+      $scope.getAnswerSource = function (source) {
+        return StringUtilsService.getAnswerSource(source);
+      };
+
       $scope.isMultiple = function () {
         return schemaService.isCardinalElement($scope.field);
       };
@@ -267,6 +271,10 @@ define([
       };
 
       $scope.canAddTerms = function () {
+        // A bound field takes its answers from its value constraint, and the server refuses any other list.
+        if (schemaService.schemaOf($scope.field).hasOwnProperty('_valueConstraintRef')) {
+          return false;
+        }
         const noVersion = !$scope.hasVersion();
         const draftAndRoot = $scope.isDraft() && $scope.isRootNode();
         return noVersion || draftAndRoot;

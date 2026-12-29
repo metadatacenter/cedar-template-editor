@@ -54,7 +54,6 @@ define([
           vm.isCurrentOntology = isCurrentOntology;
           vm.isSearchingClasses = isSearchingClasses;
           vm.isSearchingOntologies = isSearchingOntologies;
-          vm.isSearchingValueSets = isSearchingValueSets;
           vm.isSearchingProperties = isSearchingProperties;
           vm.onTextClick = onTextClick;
           vm.reset = reset;
@@ -85,32 +84,6 @@ define([
             reset(true, true, true, true);
             if (isEmptySearchQuery() === false) {
               vm.showEmptyQueryMsg = false;
-              var searchProperties = false;
-              var searchClasses = true;
-              var searchValues = true;
-              var searchValueSets = false;
-              if (isFieldPropertiesMode()) {
-                searchProperties = true;
-                searchClasses = false;
-                searchValues = false;
-                searchValueSets = false;
-              }
-              if (isFieldTypesMode()) {
-                searchProperties = false;
-                searchClasses = true;
-                searchValues = false;
-                searchValueSets = false;
-              } else if ((isFieldValuesMode()) && (!isSearchingValueSets())) {
-                searchProperties = false;
-                searchClasses = true;
-                searchValues = true;
-                searchValueSets = false;
-              } else if ((isFieldValuesMode()) && (isSearchingValueSets())) {
-                searchProperties = false;
-                searchClasses = false;
-                searchValues = false;
-                searchValueSets = true;
-              }
               startSearch();
               vm.searchResults = [];
               var maxResults = 500;
@@ -122,22 +95,15 @@ define([
                 });
                 sources = selectedOntologiesIds.join(",");
               }
-              bioportalSearch(vm.searchQuery, sources, maxResults, searchClasses, searchValues,
-                  searchValueSets, searchProperties).then(function (response) {
+              bioportalSearch(vm.searchQuery, sources, maxResults).then(function (response) {
                 if (response.collection && response.collection.length > 0) {
                   var tArry = [];
                   for (var i = 0; i < response.collection.length; i += 1) {
-                    var source = null;
-                    if (isTypeClass(response.collection[i].type) || isTypeProperty(response.collection[i].type)) {
-                      source = controlledTermDataService.getOntologyByLdId(response.collection[i].source);
-                    }
-                    else if (isTypeValue(response.collection[i].type) || isTypeValueSet(response.collection[i].type)) {
-                      source = controlledTermDataService.getVsCollectionByLdId(response.collection[i].source);
-                    }
+                    var source = controlledTermDataService.getOntologyByLdId(response.collection[i].source);
                     // Fallback to a mock source object if it's not found in the cache
                     if (!source) {
                       var sourceId = "";
-                      var sourceLdId = response.collection[i].source || response.collection[i].ontology || response.collection[i].vsCollection;
+                      var sourceLdId = response.collection[i].source || response.collection[i].ontology;
                       if (sourceLdId) {
                         var cleanLdId = sourceLdId.replace(/\/$/, "");
                         sourceId = cleanLdId.substr(cleanLdId.lastIndexOf('/') + 1);
@@ -200,26 +166,11 @@ define([
             return result.trim().replace(/,\s*$/, "");
           }
 
-          function bioportalSearch(query, sources, maxResults, searchClasses, searchValues, searchValueSets,
-                                   searchProperties) {
-            if ((searchProperties)) {
-              return controlledTermDataService.searchProperties(query, sources, maxResults).then(function (response) {
-                return response;
-              });
+          function bioportalSearch(query, sources, maxResults) {
+            if (isFieldPropertiesMode()) {
+              return controlledTermDataService.searchProperties(query, sources, maxResults);
             }
-            if ((searchClasses) && (!searchValues) && (!searchValueSets)) {
-              return controlledTermDataService.searchClasses(query, sources, maxResults).then(function (response) {
-                return response;
-              });
-            } else if ((searchClasses) && (searchValues) && (!searchValueSets)) {
-              return controlledTermDataService.searchClassesAndValues(query, sources, maxResults).then(function (response) {
-                return response;
-              });
-            } else if ((!searchClasses) && (!searchValues) && (searchValueSets)) {
-              return controlledTermDataService.searchValueSets(query, sources, maxResults).then(function (response) {
-                return response;
-              });
-            }
+            return controlledTermDataService.searchClasses(query, sources, maxResults);
           }
 
           function getDefaultSearchQuery() {
@@ -231,7 +182,7 @@ define([
             if (isSearchingOntologies()) {
               loadOntologies(vm.searchQuery);
             }
-            else if (isSearchingProperties() || isSearchingClasses() || isSearchingValueSets()) {
+            else if (isSearchingProperties() || isSearchingClasses()) {
               search();
             }
           }
@@ -304,10 +255,6 @@ define([
             return (isSearching() && vm.searchScope === 'ontologies');
           }
 
-          function isSearchingValueSets() {
-            return (isSearching() && vm.searchScope === 'value-sets');
-          }
-
           function isSearchingProperties() {
             return (isSearching() && vm.searchScope === 'properties');
           }
@@ -375,14 +322,6 @@ define([
                   vm.resetCallback();
                 }
               }
-              if (vm.isSearchingValueSets()) {
-                if (typeof vm.addCallback === "function") {
-                  vm.addCallback();
-                }
-                if (typeof vm.resetCallback === "function") {
-                  vm.resetCallback();
-                }
-              }
             }
           }
 
@@ -400,9 +339,6 @@ define([
               if (selection.details.type === 'OntologyClass') {
                 controlledTermService.loadTreeOfClass(selection.details, vm);
                 handleClose(close);
-              } else if (selection.details.type === 'Value') {
-                controlledTermService.loadTreeOfValue(selection.details, vm);
-                handleClose(close);
               }
             }
 
@@ -414,16 +350,6 @@ define([
               vm.selectedResultId = resultId;
               controlledTermService.loadTreeOfProperty(selection.details, vm);
               handleClose(close);
-            }
-
-            if (vm.isSearchingValueSets()) {
-              vm.selectedClass.prefLabel = selection.prefLabel;
-              vm.currentOntology.info.id = selection.source.id;
-              vm.selectedResultId = resultId;
-              if (selection.details.type === 'ValueSet') {
-                controlledTermService.loadTreeOfValueSet(selection.details, vm);
-                handleClose(close);
-              }
             }
           }
 
@@ -543,7 +469,7 @@ define([
                 return vm.searchQuery;
               },
               function () {
-                if (isSearchingProperties() || isSearchingClasses() || isSearchingValueSets()) {
+                if (isSearchingProperties() || isSearchingClasses()) {
                   search();
                 }
                 else if (isSearchingOntologies()) {
@@ -564,14 +490,6 @@ define([
             return type === "OntologyClass";
           }
 
-          function isTypeValueSet(type) {
-            return type === "ValueSet";
-          }
-
-          function isTypeValue(type) {
-            return type === "Value";
-          }
-
           function isTypeProperty(type) {
             return (type === "ObjectProperty") || (type === "DatatypeProperty") || (type === "AnnotationProperty");
           }
@@ -582,12 +500,6 @@ define([
             }
             else if (type === 'Ontology') {
               return ('Ontology');
-            }
-            else if (type === 'ValueSet') {
-              return ('Value Set');
-            }
-            else if (type === 'Value') {
-              return ('Value');
             }
             else if (type === 'DatatypeProperty') {
               return ('Datatype Property');

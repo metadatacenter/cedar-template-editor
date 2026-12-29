@@ -14,6 +14,7 @@
           <div class="btn-group dropdown">
             <button type="button"
                     id="button-create"
+                    data-cedar-icon-tone="inverse"
                     class="btn btn-save template" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">New
               <i class="fa fa-plus"></i>
             </button>
@@ -25,8 +26,6 @@
                      ng-href="/elements/create?folderId={{dc.currentFolderId | encodeURIComponent}}">Element</a></li>
               <li><a id="button-create-template"
                      ng-href="/templates/create?folderId={{dc.currentFolderId | encodeURIComponent}}">Template</a></li>
-              <li class="divider"></li>
-              <li><a id="button-import" ng-click="dc.showImportModal()">Import</a></li>
             </ul>
           </div>
         </div>
@@ -752,6 +751,7 @@
                 </span>
               </div>
             </div>
+            <p ng-if="!dc.getSelectedCategories().length">{{'GENERIC.NoCategories' | translate}}</p>
           </div>
         </div>
 
@@ -1069,14 +1069,3 @@
   </cedar-share-modal>
 </section>
 
-<!-- import modal -->
-<section>
-  <cedar-import-modal cedar-modal-show
-                      modal-visible="dc.importModalVisible"
-                      import-folder-id="dc.currentFolderId"
-                      refresh-workspace="dc.refreshWorkspace"
-                      class="modal fade"
-                      id="import-modal" tabindex="-1" role="dialog" aria-labelledby="importModalHeader"
-                      data-keyboard="true" data-backdrop="static">
-  </cedar-import-modal>
-</section>

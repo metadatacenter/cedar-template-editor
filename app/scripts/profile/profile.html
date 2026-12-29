@@ -105,7 +105,7 @@
             ng-disabled="busy || atKeyLimit()"
             placeholder="Optional description for a new key (e.g. “Import script”)"
             ng-keydown="$event.keyCode === 13 && createApiKey()"/>
-        <button class="pf-btn pf-btn--primary" ng-click="createApiKey()" ng-disabled="busy || atKeyLimit()">
+        <button class="pf-btn pf-btn--primary" data-cedar-icon-tone="inverse" ng-click="createApiKey()" ng-disabled="busy || atKeyLimit()">
           <i class="fa fa-plus"></i> New key
         </button>
       </div>
@@ -142,7 +142,7 @@
             <i class="fa" ng-class="apiKey.revealed ? 'fa-eye-slash' : 'fa-eye'"></i>
             <span>{{apiKey.revealed ? 'Hide' : 'Reveal'}}</span>
           </button>
-          <button class="pf-keybar__btn pf-keybar__btn--primary" copy-to-clipboard copy-text="apiKey.key"
+          <button class="pf-keybar__btn pf-keybar__btn--primary" data-cedar-icon-tone="inverse" copy-to-clipboard copy-text="apiKey.key"
               title="Copy key to clipboard">
             <i class="fa fa-clone"></i><span class="copy-to-clipboard__label">Copy</span>
           </button>

@@ -187,7 +187,7 @@
                            uib-tooltip="{{'GENERIC.TrustedBy' | translate}} {{finder.getTrustedBy(resource)}}">
                         <i class="fa fa-shield">&nbsp;</i>
                       </div>
-                      <button class="badge-button"
+                      <button class="badge-button" data-cedar-icon-tone="inverse"
                             ng-click="finder.addToSelectedResources(resource)"
                             uib-tooltip="{{'GENERIC.AddToSelectionList' | translate}}">
                         <i class="fa fa-plus"></i>
@@ -252,7 +252,7 @@
                            uib-tooltip="{{'GENERIC.TrustedBy' | translate}} {{finder.getTrustedBy(resource)}}">
                         <i class="fa fa-shield">&nbsp;</i>
                       </div>
-                      <button class="badge-button"
+                      <button class="badge-button" data-cedar-icon-tone="inverse"
                             ng-click="finder.removeFromSelectedResources($index, resource)"
                             uib-tooltip="{{'GENERIC.RemoveFromList' | translate}}">
                         <i class="fa fa-times"></i>

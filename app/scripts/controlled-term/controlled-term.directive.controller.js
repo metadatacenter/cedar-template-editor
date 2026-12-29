@@ -38,9 +38,7 @@ define([
     vm.addOntologyClassToValueConstraint = addOntologyClassToValueConstraint;
     vm.addOntologyToValueConstraint = addOntologyToValueConstraint;
     vm.addValueConstraint = addValueConstraint;
-    vm.addValueSetToValueConstraint = addValueSetToValueConstraint;
     vm.currentOntology = null;
-    vm.currentValueSet = null;
     vm.deleteFieldAddedBranch = deleteFieldAddedBranch;
     vm.deleteFieldAddedClass = deleteFieldAddedClass;
     vm.deleteFieldAddedItem = deleteFieldAddedItem;
@@ -54,14 +52,12 @@ define([
     vm.stagedOntologyClassValueConstraintData = [];
     vm.stagedOntologyClassValueConstraints = [];
     vm.stagedOntologyValueConstraints = [];
-    vm.stagedValueSetValueConstraints = [];
     vm.stageBranchValueConstraint = stageBranchValueConstraint;
     vm.stageOntologyClassSiblingsValueConstraint = stageOntologyClassSiblingsValueConstraint;
     vm.stageOntologyClass = stageOntologyClass;
     vm.stageOntologyClassValueConstraint = stageOntologyClassValueConstraint;
     vm.stageOntologyValueConstraint = stageOntologyValueConstraint;
     vm.stageValueConstraintAction = null;
-    vm.stageValueSetValueConstraint = stageValueSetValueConstraint;
     vm.startOver = startOver;
     vm.hasCapability = hasCapability;
     vm.treeVisible = false;
@@ -74,7 +70,6 @@ define([
     };
 
     //General
-    vm.controlledTerm = {};
     vm.filterSelection = vm.options && vm.options.filterSelection || ""
     vm.modalId = vm.options && vm.options.modalId || "";
 
@@ -207,9 +202,6 @@ define([
       else if (action === 'add_ontology') {
         addOntologyToValueConstraint();
       }
-      else if (action === 'add_entire_value_set') {
-        addValueSetToValueConstraint();
-      }
       // Updates the field schema according to whether the field is controlled or not
       DataManipulationService.initializeSchema(vm.field);
     }
@@ -307,27 +299,6 @@ define([
         }
       }
       vm.stagedOntologyValueConstraints = [];
-      assignValueConstraintToField();
-      vm.startOver();
-    }
-
-    function addValueSetToValueConstraint() {
-      var alreadyAdded, constraint, i, j;
-      for (i = 0; i < vm.stagedValueSetValueConstraints.length; i++) {
-        constraint = vm.stagedValueSetValueConstraints[i];
-        alreadyAdded = false;
-        for (j = 0; j < vm.valueConstraint.valueSets.length; j++) {
-          if (vm.valueConstraint.valueSets[j]['uri'] === constraint['uri']) {
-            alreadyAdded = true;
-            break;
-          }
-        }
-        if (!alreadyAdded) {
-          vm.valueConstraint.valueSets.push(angular.copy(constraint));
-        }
-      }
-      vm.stagedValueSetValueConstraints = [];
-
       assignValueConstraintToField();
       vm.startOver();
     }
@@ -454,7 +425,6 @@ define([
       vm.modalId = vm.options && vm.options.modalId || "";
       vm.currentOntology = null;
       vm.selectedValueResult = null;
-      vm.currentValueSet = null;
       vm.stagedOntologyClassValueConstraints = [];
       vm.stagedOntologyValueConstraints = [];
       vm.stageValueConstraintAction = null;
@@ -538,60 +508,23 @@ define([
       vm.stageValueConstraintAction = "add_siblings";
     }
 
-    function stageOntologyClassValueConstraint(selection, type) {
+    function stageOntologyClassValueConstraint(selection) {
       vm.stageValueConstraintAction = "add_class";
       vm.stagedOntologyClassValueConstraints = [];
-      stageOntologyClass(selection, type);
+      stageOntologyClass(selection);
     }
 
-    function stageOntologyClass(selection, type) {
+    function stageOntologyClass(selection) {
       if (selection && vm.currentOntology) {
-        if (type === undefined) {
-          type = 'OntologyClass';
-        }
-        var klass = {
+        vm.stagedOntologyClassValueConstraints.push({
           'uri'      : selection['@id'],
           'prefLabel': selection.prefLabel,
-          'type'     : type,
-          'label'    : selection.prefLabel
-          //'default'  : false
-        };
-        if (type === 'OntologyClass') {
-          klass['source'] = vm.currentOntology.info.id;
-        } else {
-          klass['source'] = vm.currentValueSet.prefLabel;
-        }
-        vm.stagedOntologyClassValueConstraints.push(klass);
-        //vm.stagedOntologyClassValueConstraintData.push({
-        //  'label': selection.prefLabel
-        //});
+          'type'     : 'OntologyClass',
+          'label'    : selection.prefLabel,
+          'source'   : vm.currentOntology.info.id
+        });
       }
     }
-
-    function stageValueSetValueConstraint() {
-      vm.stagedValueSetValueConstraints = [];
-      var valueSetConstraint = {
-        'name'        : vm.currentOntology.vs.prefLabel,
-        'vsCollection': vm.currentOntology.info.id,
-        'uri'         : vm.currentOntology.vs['@id']
-      };
-      var valueSetTermCount = DataManipulationService.termCountOrUnknown(vm.currentOntology.tree.length);
-      if (valueSetTermCount !== undefined) {
-        valueSetConstraint.numTerms = valueSetTermCount;
-      }
-      vm.stagedValueSetValueConstraints.push(valueSetConstraint);
-      vm.stageValueConstraintAction = "add_entire_value_set";
-    }
-
-    vm.bioportalFilterResultLabel = function () {
-      if (vm.controlledTerm.bioportalValueSetsFilter && vm.controlledTerm.bioportalOntologiesFilter) {
-        return 'ontologies and value sets';
-      }
-      if (vm.controlledTerm.bioportalValueSetsFilter) {
-        return 'value sets';
-      }
-      return 'ontologies';
-    };
 
     /**
      * Watch functions.
@@ -733,12 +666,6 @@ define([
                 vm.stageOntologyClassValueConstraint(value);
               }
             }
-            else if (value.type === "Value") {
-              vm.stageOntologyClassValueConstraint(value);
-            }
-            else if (value.type === "ValueSet") {
-              vm.stageValueConstraintAction = 'add_entire_value_set';
-            }
           }
           // The 'true' parameter below ensures that the selectedClass is watched 'by value'. That means that if any of
           // its parameters changes, the watcher will be called. This is important because the hasChildren parameter
@@ -764,12 +691,6 @@ define([
               vm.stageValueConstraintAction = 'add_ontology'
             }
           }
-
-          if (vm.selectedClass && vm.stageValueConstraintAction === 'add_entire_value_set') {
-            if (vm.currentOntology.vs) {
-              vm.stageValueSetValueConstraint();
-            }
-          }
         });
 
     /**
@@ -784,7 +705,6 @@ define([
       vm.stagedOntologyValueConstraints = [];
       vm.stagedOntologyClassValueConstraints = [];
       vm.stagedOntologyClassValueConstraintData = [];
-      vm.stagedValueSetValueConstraints = [];
       vm.stagedBranchesValueConstraints = [];
       vm.startOver();
 
