@@ -2,22 +2,12 @@ var gulp = require('gulp'),
     jshint = require('gulp-jshint'),
     less = require('gulp-less'),
     stylish = require('jshint-stylish'),
-    autoprefixer = require('gulp-autoprefixer'),
+    autoprefixer = require('gulp-autoprefixer').default,
     plumber = require('gulp-plumber'),
-    rename = require('gulp-rename'),
-    uglify = require('gulp-uglify'),
     connect = require('gulp-connect'),
-    htmlreplace = require('gulp-html-replace'),
-    ngAnnotate = require('gulp-ng-annotate'),
-    historyApiFallback = require('connect-history-api-fallback'),
     Server = require('karma').Server,
     replace = require('gulp-replace'),
-    wait = require('gulp-wait'),
-    colors = require('colors'),
-    Proxy = require('gulp-connect-proxy',
-        request = require('sync-request'),
-        fs = require('fs')
-    );
+    colors = require('colors');
 var execFileSync = require('child_process').execFileSync;
 var readFileSync = require('fs').readFileSync;
 
@@ -42,7 +32,7 @@ gulp.task('less', function (done) {
       }))
       .pipe(less().on('error', console.error))
       .pipe(autoprefixer({
-        browsers: ['> 1%', 'last 2 versions', 'Firefox ESR', 'Opera 12.1', 'IE 9'],
+        overrideBrowserslist: ['> 1%', 'last 2 versions', 'Firefox ESR', 'Opera 12.1', 'IE 9'],
         cascade : true
       }))
       .pipe(gulp.dest('app/css'))
@@ -52,7 +42,7 @@ gulp.task('less', function (done) {
 
 gulp.task('copy:resources', function () {
   var glyphiconsGlob = 'app/bower_components/bootstrap/fonts/*.*';
-  return gulp.src(glyphiconsGlob).pipe(gulp.dest('app/fonts/'));
+  return gulp.src(glyphiconsGlob, { encoding: false }).pipe(gulp.dest('app/fonts/'));
 });
 
 gulp.task('copy:tokens', function () {
