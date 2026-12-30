@@ -823,10 +823,6 @@ define([
         dms.deleteFieldAddedOntology(ontology, $scope.field);
       };
 
-      $scope.deleteFieldAddedValueSet = function (valueSet) {
-        dms.deleteFieldAddedValueSet(valueSet, $scope.field);
-      };
-
       $scope.getPropertyLabel = function () {
         const labels = dms.getPropertyLabels($scope.parentElement);
         return (labels && labels[$scope.fieldKey]) ? labels[$scope.fieldKey] : '';

@@ -82,21 +82,6 @@ define([
       return HttpBuilderService.get(UrlService.autocompleteOntologySubtree(query, acronym, subtree_root_id, max_depth, page, size));
     };
 
-    // Asks for the answers one stored value set admits. The entry is sent as the field states it, so its
-    // source system, release and exclusions apply. A search for everything sends no text.
-    service.autocompleteValueSet = function (query, valueSet, page, size) {
-      const limit = size > 0 ? size : 500;
-      const request = {
-        valueConstraints: {ontologies: [], branches: [], classes: [], valueSets: [valueSet]},
-        limit           : limit,
-        offset          : page > 0 ? (page - 1) * limit : 0
-      };
-      if (query !== '*') {
-        request.inputText = query;
-      }
-      return HttpBuilderService.post(UrlService.integratedSearch(), request);
-    };
-
     return service;
   }
 

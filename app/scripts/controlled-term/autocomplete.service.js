@@ -250,26 +250,6 @@ define([
         }
       }
 
-      if (vcst.valueSets && vcst.valueSets.length > 0) {
-        angular.forEach(vcst.valueSets, function (valueSet) {
-          if (query == '*') {
-            service.removeAutocompleteResultsForSource(id, query, valueSet.uri);
-          }
-
-          let page = service.getPage(id, query, 'Value', valueSet.uri);
-          if (!next || page) {
-
-            let size = service.getSize(id, query, 'Value', valueSet.uri);
-            var promise =
-                controlledTermDataService.autocompleteValueSet(query, valueSet, page, size).then(
-                    function (childResponse) {
-                  service.processAutocompleteClassResults(id, query, 'Value', valueSet.uri, childResponse);
-                });
-            promises.push(promise);
-          }
-        });
-      }
-
       if (vcst.ontologies && vcst.ontologies.length > 0) {
         angular.forEach(vcst.ontologies, function (ontology) {
           let ontologySourceKey = ontology.uri || ontology.iri ||

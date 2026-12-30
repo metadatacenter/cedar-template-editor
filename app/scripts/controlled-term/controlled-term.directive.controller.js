@@ -43,7 +43,6 @@ define([
     vm.deleteFieldAddedClass = deleteFieldAddedClass;
     vm.deleteFieldAddedItem = deleteFieldAddedItem;
     vm.deleteFieldAddedOntology = deleteFieldAddedOntology;
-    vm.deleteFieldAddedValueSet = deleteFieldAddedValueSet;
     vm.depthOptions = null;
     vm.isLoadingClassDetails = false;
     vm.selectFieldFilter = selectFieldFilter;
@@ -63,7 +62,6 @@ define([
     vm.treeVisible = false;
     vm.valueConstraint = {
       'ontologies'    : [],
-      'valueSets'     : [],
       'classes'       : [],
       'branches'      : [],
       'multipleChoice': false
@@ -359,15 +357,6 @@ define([
       }
     }
 
-    function deleteFieldAddedValueSet(valueSet) {
-      for (var i = 0, len = vm.valueConstraint.valueSets.length; i < len; i += 1) {
-        if (vm.valueConstraint.valueSets[i]['uri'] === valueSet['uri']) {
-          vm.valueConstraint.valueSets.splice(i, 1);
-          break;
-        }
-      }
-    }
-
     function stageOntologyValueConstraint() {
       vm.stagedOntologyValueConstraints = [];
       var ontologyConstraint = {
@@ -554,7 +543,6 @@ define([
       if (vm.field) {
         vm.valueConstraint = angular.copy($rootScope.schemaOf(vm.field)._valueConstraints) || {};
         vm.valueConstraint.ontologies = vm.valueConstraint.ontologies || [];
-        vm.valueConstraint.valueSets = vm.valueConstraint.valueSets || [];
         vm.valueConstraint.classes = vm.valueConstraint.classes || [];
         vm.valueConstraint.branches = vm.valueConstraint.branches || [];
         vm.valueConstraint.multipleChoice = false;
@@ -720,7 +708,6 @@ define([
       if (vm.field) {
         vm.valueConstraint = angular.copy($rootScope.schemaOf(vm.field)._valueConstraints) || {};
         vm.valueConstraint.ontologies = vm.valueConstraint.ontologies || [];
-        vm.valueConstraint.valueSets = vm.valueConstraint.valueSets || [];
         vm.valueConstraint.classes = vm.valueConstraint.classes || [];
         vm.valueConstraint.branches = vm.valueConstraint.branches || [];
         vm.valueConstraint.multipleChoice = false;

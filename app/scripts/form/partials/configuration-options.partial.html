@@ -323,22 +323,6 @@
                       </div>
                     </td>
                   </tr>
-                  <tr ng-repeat="valueSet in $root.schemaOf(field)._valueConstraints.valueSets">
-                    <td>{{valueSet.name}}</td>
-                    <td>Value Set</td>
-                    <td>{{valueSet.vsCollection}}</td>
-                    <td uib-tooltip="{{getShortId(valueSet.uri)}}" tooltip-append-to-body="true">
-                      {{getShortId(valueSet.uri,
-                      16)}}
-                    </td>
-                    <td>{{valueSet.numTerms}}</td>
-                    <td>
-                      <div ng-if="canAddTerms()" class="class-delete"
-                          ng-click="deleteFieldAddedValueSet(valueSet);  $event.stopPropagation();">
-                        <i class="fa fa-times-circle"></i>
-                      </div>
-                    </td>
-                  </tr>
                   <tr ng-repeat="ontology in $root.schemaOf(field)._valueConstraints.ontologies">
                     <td>{{ontology.name}}</td>
                     <td>Ontology</td>

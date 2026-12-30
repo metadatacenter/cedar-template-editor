@@ -45,7 +45,6 @@ define([
       searchProperties           : searchProperties,
       autocompleteOntology       : autocompleteOntology,
       autocompleteOntologySubtree: autocompleteOntologySubtree,
-      autocompleteValueSet       : autocompleteValueSet,
       serviceId                  : 'controlledTermDataService'
     };
 
@@ -377,19 +376,6 @@ define([
       init();
       return AuthorizedBackendService.doCall(
           ControlledTermHttpService.autocompleteOntologySubtree(query, acronym, subtree_root_id, max_depth, page, size),
-          function (response) {
-            return response.data;
-          },
-          function (err) {
-            return handleServerError(err);
-          }
-      );
-    }
-
-    function autocompleteValueSet(query, valueSet, page, size) {
-      init();
-      return AuthorizedBackendService.doCall(
-          ControlledTermHttpService.autocompleteValueSet(query, valueSet, page, size),
           function (response) {
             return response.data;
           },

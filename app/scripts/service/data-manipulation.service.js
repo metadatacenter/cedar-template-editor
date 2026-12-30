@@ -1880,10 +1880,9 @@ define([
           var vcst = service.schemaOf(node)._valueConstraints;
           if (vcst) {
             var hasOntologies = vcst.ontologies && vcst.ontologies.length > 0;
-            var hasValueSets = vcst.valueSets && vcst.valueSets.length > 0;
             var hasClasses = vcst.classes && vcst.classes.length > 0;
             var hasBranches = vcst.branches && vcst.branches.length > 0;
-            result = hasOntologies || hasValueSets || hasClasses || hasBranches;
+            result = hasOntologies || hasClasses || hasBranches;
           }
 
           return result;
@@ -2093,19 +2092,6 @@ define([
           }
           service.initializeSchema(node);
         };
-
-        service.deleteFieldAddedValueSet = function (valueSet, node) {
-
-          var valueConstraints = service.schemaOf(node)._valueConstraints;
-          for (var i = 0, len = valueConstraints.valueSets.length; i < len; i += 1) {
-            if (valueConstraints.valueSets[i]['uri'] === valueSet['uri']) {
-              valueConstraints.valueSets.splice(i, 1);
-              break;
-            }
-          }
-          service.initializeSchema(node);
-        };
-
 
         // TODO this clears the @value fields, but does not work if the values are elsewhere as they are for some field types, but this is not being called currently
         // reset the element by removing the current values

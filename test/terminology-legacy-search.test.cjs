@@ -19,12 +19,6 @@ const ONTOLOGIES = [
 ];
 
 const BRANCH = 'http://remote.test/onto.owl#Neoplasm';
-// A stored rule that admits one EPA list, as a template holds it.
-const EPA_LIST = {
-  uri: 'https://metadatacenter.test/value-sets/epa-pfas/both', name: 'PFAS', vsCollection: 'EPA-PFAS',
-  sourceSystem: 'epa', numTerms: 1200
-};
-
 const angular = {
   extend: Object.assign,
   forEach: (items, fn) => Object.entries(items || {}).forEach(([key, value]) => fn(value, key)),
@@ -306,42 +300,6 @@ test('autocomplete: each source is searched separately, so one that fails leaves
 test('autocomplete: an empty answer is shown as no results', async () => {
   const {type} = await autocomplete({ontologies: [{acronym: 'REMOTE', uri: ontologyUrl('REMOTE')}]});
   assert.deepEqual((await type('melan')).results, [{label: 'GENERIC.NoResults'}]);
-});
-
-// Integrated search answers with the envelope of a POST, which has a total and no links.
-const integrated = body => ({path: '/bioportal/integrated-search', body: {
-  valueConstraints: {ontologies: [], branches: [], classes: [], valueSets: [EPA_LIST]}, limit: 500, offset: 0, ...body
-}});
-const chemical = n => hit('OntologyClass', `https://comptox.test/DTXSID${n}`, `PFAS ${n}`, 'EPA-PFAS',
-  {sourceSystem: 'epa'});
-const answered = (collection, offset, totalCount) =>
-  ({totalCount, collection, request: {limit: 500, offset}, currentOffset: offset});
-
-test('autocomplete: a stored EPA list is searched by the text typed and offers its answers', async () => {
-  const {type} = await autocomplete({valueSets: [EPA_LIST]}, () => answered([chemical(1), chemical(2)], 0, 2));
-  const typed = await type('pfas');
-  assert.deepEqual(typed.requests, [integrated({inputText: 'pfas'})]);
-  assert.deepEqual(typed.results.map(({label, source, sourceUri}) => [label, source, sourceUri]),
-    [['PFAS 1', 'EPA-PFAS', EPA_LIST.uri], ['PFAS 2', 'EPA-PFAS', EPA_LIST.uri]]);
-  assert.deepEqual((await type('pfas', true)).requests, [], 'everything was read');
-});
-
-test('autocomplete: a list longer than a page is read on until its total is reached', async () => {
-  const {type} = await autocomplete({valueSets: [EPA_LIST]},
-    ({body}) => answered([chemical(body.offset + 1)], body.offset, 1200));
-  assert.deepEqual((await type('pfas')).requests, [integrated({inputText: 'pfas'})]);
-  assert.deepEqual((await type('pfas', true)).requests, [integrated({inputText: 'pfas', offset: 500})]);
-  const last = await type('pfas', true);
-  assert.deepEqual(last.requests, [integrated({inputText: 'pfas', offset: 1000})]);
-  assert.deepEqual(last.results.map(({label}) => label), ['PFAS 1', 'PFAS 501', 'PFAS 1001']);
-  assert.deepEqual((await type('pfas', true)).requests, []);
-});
-
-test('autocomplete: listing a whole EPA list sends no text', async () => {
-  const {type} = await autocomplete({valueSets: [EPA_LIST]}, () => answered([chemical(1)], 0, 1));
-  const {requests, results} = await type('*');
-  assert.deepEqual(requests, [integrated()]);
-  assert.deepEqual(results.map(({label}) => label), ['PFAS 1']);
 });
 
 test('autocomplete: answers listed one by one are offered from the field, whatever their type and source', async () => {

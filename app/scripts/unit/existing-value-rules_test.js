@@ -2,22 +2,13 @@
 
 define(['app', 'angular'], function (app) {
 
-  /**
-   * A field can hold an EPA list as a value set, and single answers picked from the retired caDSR value sets.
-   * The picker offers neither any more, but a field that has them still opens, shows them, lets the author
-   * remove them and keeps the rest as stored.
-   */
   describe('Existing value rules:', function () {
     var $rootScope, $compile, $controller, $templateCache, DataManipulationService, StringUtilsService, field;
 
-    var epa = {
-      uri: 'https://metadatacenter.org/terminology/value-sets/epa-pfas/both', name: 'PFAS in drinking water',
-      vsCollection: 'EPA-PFAS', sourceSystem: 'epa', numTerms: 29
-    };
     var answers = ['Male', 'Female'].map(function (label, i) {
       return {
-        uri: 'https://cadsr.nci.nih.gov/metadata/CADSR-VS/VD1v1/' + i, prefLabel: label, label: label,
-        type: 'Value', source: 'CADSR-VS'
+        uri: 'https://example.org/answers/' + i, prefLabel: label, label: label,
+        type: 'Value', source: 'LOCAL'
       };
     });
 
@@ -43,7 +34,7 @@ define(['app', 'angular'], function (app) {
         type: 'object',
         _ui: {inputType: 'textfield'},
         _valueConstraints: {
-          ontologies: [], branches: [], classes: angular.copy(answers), valueSets: [angular.copy(epa)],
+          ontologies: [], branches: [], classes: angular.copy(answers),
           requiredValue: false, multipleChoice: false
         },
         properties: {'@id': {type: 'string', format: 'uri'}}
@@ -60,9 +51,7 @@ define(['app', 'angular'], function (app) {
         scope.canAddTerms = function () { return true; };
         scope.getShortId = StringUtilsService.getShortId;
         scope.getAnswerSource = StringUtilsService.getAnswerSource;
-        ['deleteFieldAddedClass', 'deleteFieldAddedValueSet'].forEach(function (name) {
-          scope[name] = function (rule) { DataManipulationService[name](rule, field); };
-        });
+        scope.deleteFieldAddedClass = function (rule) { DataManipulationService.deleteFieldAddedClass(rule, field); };
         // The value tab alone: the rest of the partial configures other kinds of field.
         var partial = angular.element('<div>' +
             $templateCache.get('scripts/form/partials/configuration-options.partial.html?v=karma') + '</div>');
@@ -79,11 +68,10 @@ define(['app', 'angular'], function (app) {
         });
       }
 
-      it('shows the EPA list and each answer', function () {
+      it('shows each explicit answer', function () {
         expect(rows().map(cells)).toEqual([
-          ['Male', 'Value', 'CADSR-VS', '0', '1'],
-          ['Female', 'Value', 'CADSR-VS', '1', '1'],
-          ['PFAS in drinking water', 'Value Set', 'EPA-PFAS', 'both', '29']
+          ['Male', 'Value', '-', '0', '1'],
+          ['Female', 'Value', '-', '1', '1']
         ]);
       });
 
@@ -98,7 +86,6 @@ define(['app', 'angular'], function (app) {
       describe('for a CDE', function () {
         beforeEach(function () {
           field._valueConstraintRef = {id: 'https://repo.metadatacenter.org/value-constraints/v', version: '1.1.0'};
-          field._valueConstraints.valueSets = [];
           field._valueConstraints.classes = ['Alive', 'Lost%20to%20follow-up'].map(function (code) {
             return {
               uri: 'https://repo.metadatacenter.org/cadsr/value-domains/2015151/codes/' + code, type: 'Value',
@@ -126,17 +113,10 @@ define(['app', 'angular'], function (app) {
 
       it('removes one answer and leaves the rest as stored', function () {
         rows()[0].querySelector('.class-delete').click();
-        expect(rows().length).toBe(2);
+        expect(rows().length).toBe(1);
         expect(angular.fromJson(angular.toJson(field._valueConstraints.classes))).toEqual([answers[1]]);
-        expect(angular.fromJson(angular.toJson(field._valueConstraints.valueSets))).toEqual([epa]);
       });
 
-      it('removes the EPA list and leaves the answers as stored', function () {
-        rows()[2].querySelector('.class-delete').click();
-        expect(rows().length).toBe(2);
-        expect(field._valueConstraints.valueSets).toEqual([]);
-        expect(angular.fromJson(angular.toJson(field._valueConstraints.classes))).toEqual(answers);
-      });
     });
 
     describe('the Arrange window', function () {
@@ -164,7 +144,6 @@ define(['app', 'angular'], function (app) {
       }
 
       beforeEach(function () {
-        field._valueConstraints.valueSets = [];
         field._valueConstraints.classes = [{
           uri: 'https://repo.metadatacenter.org/cadsr/value-domains/3291781/codes/Age%20%3C%2050', type: 'Value',
           source: 'LOCAL', prefLabel: 'AGE <50', label: 'AGE <50'
@@ -191,7 +170,7 @@ define(['app', 'angular'], function (app) {
     });
 
     describe('the picker', function () {
-      it('adds a term to a field and keeps its EPA list and answers as stored', function () {
+      it('adds a term to a field and keeps its answers as stored', function () {
         spyOn(window, 'setTimeout');
         var vm = $controller('controlledTermDirectiveController', {
           $scope: $rootScope.$new(),
@@ -203,7 +182,6 @@ define(['app', 'angular'], function (app) {
         vm.currentOntology = {info: {id: 'DOID', name: 'Human Disease Ontology'}};
         vm.stageOntologyClassValueConstraint({'@id': 'http://purl.obolibrary.org/obo/DOID_1909', prefLabel: 'melanoma'});
         vm.addValueConstraint('add_class');
-        expect(field._valueConstraints.valueSets).toEqual([epa]);
         expect(field._valueConstraints.classes).toEqual(answers.concat([{
           uri: 'http://purl.obolibrary.org/obo/DOID_1909', prefLabel: 'melanoma', type: 'OntologyClass',
           label: 'melanoma', source: 'DOID'

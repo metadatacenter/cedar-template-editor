@@ -677,10 +677,9 @@ define([
       const vcst = service.schemaOf(node)._valueConstraints;
       if (vcst) {
         const hasOntologies = vcst.ontologies && vcst.ontologies.length > 0;
-        const hasValueSets = vcst.valueSets && vcst.valueSets.length > 0;
         const hasClasses = vcst.classes && vcst.classes.length > 0;
         const hasBranches = vcst.branches && vcst.branches.length > 0;
-        result = hasOntologies || hasValueSets || hasClasses || hasBranches;
+        result = hasOntologies || hasClasses || hasBranches;
       }
 
       return result;
