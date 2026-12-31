@@ -311,7 +311,7 @@
                   <tr ng-repeat="class in $root.schemaOf(field)._valueConstraints.classes">
                     <td>{{class.prefLabel}}</td>
                     <td>{{class.type === 'Value' ? 'Value' : 'Ontology Class'}}</td>
-                    <td>{{getAnswerSource(class.source)}}</td>
+                    <td>{{getAnswerSource(class.source, class.type)}}</td>
                     <td uib-tooltip="{{getShortId(class.uri)}}" tooltip-append-to-body="true">{{getShortId(class.uri,
                       16)}}
                     </td>

@@ -149,8 +149,8 @@ define([
         return StringUtilsService.getShortId(uri, maxLength);
       };
 
-      $scope.getAnswerSource = function (source) {
-        return StringUtilsService.getAnswerSource(source);
+      $scope.getAnswerSource = function (source, type) {
+        return StringUtilsService.getAnswerSource(source, type);
       };
 
       $scope.isMultiple = function () {

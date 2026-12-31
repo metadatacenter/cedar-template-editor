@@ -54,7 +54,7 @@ define([
           };
 
           vm.toRow = function (found) {
-            const definedByList = StringUtilsService.isListAnswer(found['source']);
+            const definedByList = StringUtilsService.isListAnswer(found['type']);
             return {
               termUri  : found['@id'],
               label    : found['label'],
@@ -62,7 +62,7 @@ define([
               notation : found['notation'] || (definedByList ? StringUtilsService.getShortId(found['@id']) : undefined),
               sourceUri: found['sourceUri'],
               source   : found['source'],
-              acronym  : StringUtilsService.getAnswerSource(found['source']),
+              acronym  : StringUtilsService.getAnswerSource(found['source'], found['type']),
               type     : found['type']
             };
           };

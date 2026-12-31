@@ -56,14 +56,12 @@ define([
       return shortId;
     }
 
-    // An answer its own list defines, such as a caDSR permissible value, comes from no vocabulary. The list
-    // records its source as LOCAL.
-    service.isListAnswer = function (source) {
-      return source === 'LOCAL';
+    service.isListAnswer = function (type) {
+      return type === 'Value';
     };
 
-    service.getAnswerSource = function (source) {
-      return service.isListAnswer(source) ? '-' : source;
+    service.getAnswerSource = function (source, type) {
+      return service.isListAnswer(type) ? '-' : source;
     };
 
     return service;
