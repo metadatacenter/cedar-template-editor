@@ -37,9 +37,9 @@
     "requirejs": "2.3.8"
   },
   "dependencies": {
-    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261229.b72fcabd",
-    "cedar-embeddable-editor": "npm:@org.metadatacenter/cedar-embeddable-editor@2.0.55-dev.20261229.8d7564e",
-    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.43-dev.20261229.8d93ff5"
+    "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20261230.4ac7b5f2",
+    "cedar-embeddable-editor": "npm:@org.metadatacenter/cedar-embeddable-editor@2.0.55-dev.20261231.4d13d12",
+    "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.43-dev.20261231.31469ef"
   },
   "overrides": {
     "gulp-connect": {
