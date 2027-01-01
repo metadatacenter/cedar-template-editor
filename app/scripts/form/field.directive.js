@@ -543,6 +543,14 @@ define([
         }
       };
 
+      // A single-select list starts with at most one option, so selecting one clears the others
+      $scope.keepOneDefaultOption = function (index) {
+        const literals = dms.getLiterals($scope.field);
+        if (schemaService.isSingleChoiceListField($scope.field) && literals[index] && literals[index].selectedByDefault) {
+          $scope.radioModelToDefaultOptions(index);
+        }
+      };
+
       // Sets UI selections based on the default options
       $scope.defaultOptionsToUI = function () {
         if (schemaService.isMultiAnswer($scope.field)) {
@@ -698,6 +706,10 @@ define([
           schemaService.setMultipleChoice(field, multipleChoice);
         } else if (schemaService.isListType(field) || schemaService.isCheckboxType(field)) {
           field._valueConstraints.multipleChoice = multipleChoice;
+        }
+        // A list that becomes single-select keeps the first of its selected options
+        if (!multipleChoice) {
+          $scope.keepOneDefaultOption(dms.getLiterals(field).findIndex(literal => literal.selectedByDefault));
         }
       };
 

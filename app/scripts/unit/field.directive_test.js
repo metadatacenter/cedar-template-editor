@@ -150,6 +150,13 @@ define(['app', 'angular'], function (app) {
         checkboxTests();
       });
 
+      describe('a list field', function () {
+        beforeEach(function () {
+          addFieldToTemplate('list');
+        });
+        listTests();
+      });
+
     });
 
 
@@ -188,6 +195,13 @@ define(['app', 'angular'], function (app) {
           addFieldToTemplateElement('checkbox');
         });
         checkboxTests();
+      });
+
+      describe('a list field', function () {
+        beforeEach(function () {
+          addFieldToTemplateElement('list');
+        });
+        listTests();
       });
     });
 
@@ -229,6 +243,65 @@ define(['app', 'angular'], function (app) {
       });
 
     };
+
+    function listTests() {
+
+      var addAnotherSelector = ".add-another";
+      var defaultSelector = "input[id^='checkbox']";
+      var singleSelectSelector = ".type-toggle.list .single-date";
+      var multiSelectSelector = ".type-toggle.list .date-range";
+
+      // Clicks the default box of each option listed, in a list of three options
+      function clickDefaults(indexes) {
+        while ($(compiledDirective).find(defaultSelector).length < 3) {
+          $(compiledDirective).find(addAnotherSelector).click();
+        }
+        indexes.forEach(function (index) {
+          $(compiledDirective).find(defaultSelector).get(index).click();
+        });
+      }
+
+      // The positions of the options selected by default, in the model and on screen, which must agree
+      function selectedDefaults() {
+        var selected = [];
+        DataManipulationService.getLiterals($fieldDirectiveScope.field).forEach(function (literal, index) {
+          if (literal.selectedByDefault) selected.push(index);
+          expect($(compiledDirective).find(defaultSelector).get(index).checked).toBe(!!literal.selectedByDefault);
+        });
+        return selected;
+      }
+
+      beforeEach(function () {
+        $(compiledDirective).appendTo(document.body); // a detached checkbox fires no change event
+      });
+
+      afterEach(function () {
+        $(compiledDirective).remove();
+      });
+
+      it("should keep only the last default chosen in a single-select list", function () {
+        clickDefaults([0, 2]);
+        expect(selectedDefaults()).toEqual([2]);
+      });
+
+      it("should allow a single-select list to have no default", function () {
+        clickDefaults([1, 1]);
+        expect(selectedDefaults()).toEqual([]);
+      });
+
+      it("should keep several defaults in a multi-select list", function () {
+        $(compiledDirective).find(multiSelectSelector).click();
+        clickDefaults([0, 2]);
+        expect(selectedDefaults()).toEqual([0, 2]);
+      });
+
+      it("should keep the first default when a multi-select list becomes single-select", function () {
+        $(compiledDirective).find(multiSelectSelector).click();
+        clickDefaults([1, 2]);
+        $(compiledDirective).find(singleSelectSelector).click();
+        expect(selectedDefaults()).toEqual([1]);
+      });
+    }
 
     function textfieldTests() {
 
