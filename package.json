@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@org.metadatacenter/cedar-design-tokens": "0.1.0-dev.20270101.395e3d12",
-    "cedar-embeddable-editor": "npm:@org.metadatacenter/cedar-embeddable-editor@2.0.55-dev.20270101.8f9881f",
+    "cedar-embeddable-editor": "2.0.55",
     "cedar-model-typescript-library": "npm:@org.metadatacenter/cedar-model-typescript-library@1.0.43-dev.20270102.278a4bc"
   },
   "overrides": {
